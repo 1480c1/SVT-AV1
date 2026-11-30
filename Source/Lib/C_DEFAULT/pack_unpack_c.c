@@ -42,9 +42,9 @@ void svt_compressed_packmsb_c(uint8_t* in8_bit_buffer, uint32_t in8_stride, uint
                               uint32_t inn_stride, uint16_t* out16_bit_buffer, uint32_t out_stride, uint32_t width,
                               uint32_t height) {
     uint64_t row, k_idx;
-    uint8_t  four_2bit_pels;
 
     for (row = 0; row < height; row++) {
+        uint8_t  four_2bit_pels;
         uint8_t  n_bit_pixel;
         uint16_t out_pixel;
         for (k_idx = 0; k_idx < width / 4; k_idx++) {

@@ -125,7 +125,6 @@ int64_t svt_av1_refine_integerized_param(GmControls* gm_ctrls, WarpedMotionParam
     int32_t*         param_mat                           = wm->wmmat;
     int64_t          step_error, best_error;
     int32_t          step;
-    int32_t          best_param;
 
     force_wmtype(wm, wmtype);
     best_error = svt_av1_warp_error(wm,
@@ -150,6 +149,7 @@ int64_t svt_av1_refine_integerized_param(GmControls* gm_ctrls, WarpedMotionParam
     }
     step = 1 << (5 - 1); //initial step=16
     for (i = 0; i < n_refinements; i++, step >>= 1) {
+        int32_t  best_param;
         int32_t  curr_param;
         int32_t* param;
         for (p = 0; p < n_params; ++p) {
