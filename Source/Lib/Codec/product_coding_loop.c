@@ -9621,8 +9621,7 @@ static void md_encode_block(PictureControlSet* pcs, ModeDecisionContext* ctx, co
         }
     }
     CandClass cand_class_it;
-    uint32_t  buffer_start_idx = 0;
-    uint32_t  buffer_count_for_curr_class;
+    uint32_t  buffer_start_idx   = 0;
     uint32_t  buffer_total_count = 0;
     ctx->md_stage_1_total_count  = 0;
     ctx->md_stage_2_total_count  = 0;
@@ -9674,6 +9673,7 @@ static void md_encode_block(PictureControlSet* pcs, ModeDecisionContext* ctx, co
     }
     for (cand_class_it = CAND_CLASS_0; cand_class_it < CAND_CLASS_TOTAL; cand_class_it++) {
         //number of next level candidates could not exceed number of curr level candidates
+        uint32_t buffer_count_for_curr_class;
         ctx->md_stage_1_count[cand_class_it] = MIN(ctx->md_stage_0_count[cand_class_it],
                                                    ctx->md_stage_1_count[cand_class_it]);
 

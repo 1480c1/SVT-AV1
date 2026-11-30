@@ -261,7 +261,6 @@ static bool scene_transition_detector(PictureDecisionContext* pd_ctx, SequenceCo
     PictureParentControlSet* future_pcs_ptr  = parent_pcs_window[2];
 
     // calculating the frame threshold based on the number of 64x64 blocks in the frame
-    uint32_t region_threshold;
 
     bool is_abrupt_change; // this variable signals an abrupt change (scene change or flash)
     bool is_scene_change; // this variable signals a frame representing a scene change
@@ -292,6 +291,7 @@ static bool scene_transition_detector(PictureDecisionContext* pd_ctx, SequenceCo
     for (region_in_picture_width_index = 0;
          region_in_picture_width_index < scs->picture_analysis_number_of_regions_per_width;
          region_in_picture_width_index++) { // loop over horizontal regions
+        uint32_t region_threshold;
         for (region_in_picture_height_index = 0;
              region_in_picture_height_index < scs->picture_analysis_number_of_regions_per_height;
              region_in_picture_height_index++) { // loop over vertical regions
@@ -4447,9 +4447,8 @@ void print_pre_ass_buffer(EncodeContext* ctx, PictureParentControlSet* pcs, uint
 #endif
 
 static PaReferenceEntry* search_ref_in_ref_queue_pa(EncodeContext* enc_ctx, uint64_t ref_poc) {
-    PaReferenceEntry* ref_entry_ptr = NULL;
     for (uint8_t i = 0; i < REF_FRAMES; i++) {
-        ref_entry_ptr = enc_ctx->pd_dpb[i];
+        PaReferenceEntry* ref_entry_ptr = enc_ctx->pd_dpb[i];
 
         if (ref_entry_ptr && ref_entry_ptr->picture_number == ref_poc) {
             return ref_entry_ptr;

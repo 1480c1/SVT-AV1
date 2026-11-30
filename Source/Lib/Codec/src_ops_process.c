@@ -1540,7 +1540,6 @@ static int64_t delta_rate_cost(int64_t delta_rate, int64_t recrf_dist, int64_t s
 static AOM_INLINE void tpl_model_update_b(PictureParentControlSet* ref_pcs_ptr, PictureParentControlSet* pcs,
                                           TplStats* tpl_stats_ptr, int mi_row, int mi_col, const BlockSize bsize) {
     Av1Common* ref_cm = ref_pcs_ptr->av1_cm;
-    TplStats*  ref_tpl_stats_ptr;
 
     const Mv  full_mv     = get_fullmv_from_mv(tpl_stats_ptr->mv);
     const int ref_pos_row = mi_row * MI_SIZE + full_mv.y;
@@ -1568,8 +1567,9 @@ static AOM_INLINE void tpl_model_update_b(PictureParentControlSet* ref_pcs_ptr, 
         : 0;
 
     for (block = 0; block < 4; ++block) {
-        int grid_pos_row = grid_pos_row_base + bh * (block >> 1);
-        int grid_pos_col = grid_pos_col_base + bw * (block & 0x01);
+        TplStats* ref_tpl_stats_ptr;
+        int       grid_pos_row = grid_pos_row_base + bh * (block >> 1);
+        int       grid_pos_col = grid_pos_col_base + bw * (block & 0x01);
 
         if (grid_pos_row >= 0 && grid_pos_row < ref_cm->mi_rows * MI_SIZE && grid_pos_col >= 0 &&
             grid_pos_col < ref_cm->mi_cols * MI_SIZE) {
