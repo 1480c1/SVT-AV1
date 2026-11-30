@@ -272,7 +272,6 @@ static bool scene_transition_detector(PictureDecisionContext* pd_ctx, SequenceCo
 
     uint32_t region_width;
     uint32_t region_height;
-    uint32_t region_width_offset;
     uint32_t region_height_offset;
 
     uint32_t is_abrupt_change_count = 0;
@@ -291,6 +290,7 @@ static bool scene_transition_detector(PictureDecisionContext* pd_ctx, SequenceCo
     for (region_in_picture_width_index = 0;
          region_in_picture_width_index < scs->picture_analysis_number_of_regions_per_width;
          region_in_picture_width_index++) { // loop over horizontal regions
+        uint32_t region_width_offset;
         uint32_t region_threshold;
         for (region_in_picture_height_index = 0;
              region_in_picture_height_index < scs->picture_analysis_number_of_regions_per_height;
