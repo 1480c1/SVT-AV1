@@ -1442,13 +1442,13 @@ static void sort_fast_cost_based_candidates(
 
 void sort_full_cost_based_candidates(ModeDecisionContext* ctx, uint32_t num_of_cand_to_sort,
                                      uint32_t* cand_buff_indices) {
-    uint32_t                      i, j, index;
+    uint32_t                      i, j;
     ModeDecisionCandidateBuffer** buffer_ptr_array = ctx->cand_bf_ptr_array;
     for (i = 0; i < num_of_cand_to_sort - 1; ++i) {
         for (j = i + 1; j < num_of_cand_to_sort; ++j) {
             if (*(buffer_ptr_array[cand_buff_indices[j]]->full_cost) <
                 *(buffer_ptr_array[cand_buff_indices[i]]->full_cost)) {
-                index                = cand_buff_indices[i];
+                uint32_t index       = cand_buff_indices[i];
                 cand_buff_indices[i] = (uint32_t)cand_buff_indices[j];
                 cand_buff_indices[j] = (uint32_t)index;
             }

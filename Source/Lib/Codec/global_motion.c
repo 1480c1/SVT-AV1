@@ -123,7 +123,7 @@ int64_t svt_av1_refine_integerized_param(GmControls* gm_ctrls, WarpedMotionParam
     int              i                                   = 0, p;
     int              n_params                            = max_trans_model_params[wmtype];
     int32_t*         param_mat                           = wm->wmmat;
-    int64_t          step_error, best_error;
+    int64_t          best_error;
     int32_t          step;
 
     force_wmtype(wm, wmtype);
@@ -158,22 +158,22 @@ int64_t svt_av1_refine_integerized_param(GmControls* gm_ctrls, WarpedMotionParam
             curr_param = *param;
             best_param = curr_param;
             // look to the left
-            *param     = add_param_offset(p, curr_param, -step);
-            step_error = svt_av1_warp_error(wm,
-                                            ref,
-                                            r_width,
-                                            r_height,
-                                            r_stride,
-                                            dst + border * d_stride + border,
-                                            border,
-                                            border,
-                                            d_width - 2 * border,
-                                            d_height - 2 * border,
-                                            d_stride,
-                                            0,
-                                            0,
-                                            chess_refn,
-                                            best_error);
+            *param             = add_param_offset(p, curr_param, -step);
+            int64_t step_error = svt_av1_warp_error(wm,
+                                                    ref,
+                                                    r_width,
+                                                    r_height,
+                                                    r_stride,
+                                                    dst + border * d_stride + border,
+                                                    border,
+                                                    border,
+                                                    d_width - 2 * border,
+                                                    d_height - 2 * border,
+                                                    d_stride,
+                                                    0,
+                                                    0,
+                                                    chess_refn,
+                                                    best_error);
             if (step_error < best_error) {
                 best_error = step_error;
                 best_param = *param;
