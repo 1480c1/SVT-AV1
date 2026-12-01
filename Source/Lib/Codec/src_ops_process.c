@@ -1567,9 +1567,8 @@ static AOM_INLINE void tpl_model_update_b(PictureParentControlSet* ref_pcs_ptr, 
         : 0;
 
     for (block = 0; block < 4; ++block) {
-        TplStats* ref_tpl_stats_ptr;
-        int       grid_pos_row = grid_pos_row_base + bh * (block >> 1);
-        int       grid_pos_col = grid_pos_col_base + bw * (block & 0x01);
+        int grid_pos_row = grid_pos_row_base + bh * (block >> 1);
+        int grid_pos_col = grid_pos_col_base + bw * (block & 0x01);
 
         if (grid_pos_row >= 0 && grid_pos_row < ref_cm->mi_rows * MI_SIZE && grid_pos_col >= 0 &&
             grid_pos_col < ref_cm->mi_cols * MI_SIZE) {
@@ -1580,7 +1579,7 @@ static AOM_INLINE void tpl_model_update_b(PictureParentControlSet* ref_pcs_ptr, 
 
             for (int idy = 0; idy < mi_height; idy += step) {
                 for (int idx = 0; idx < mi_width; idx += step) {
-                    ref_tpl_stats_ptr =
+                    TplStats* ref_tpl_stats_ptr =
                         ref_pcs_ptr->pa_me_data->tpl_stats[((ref_mi_row + idy) >> shift) * (mi_cols_sr >> shift) +
                                                            ((ref_mi_col + idx) >> shift)];
                     ref_tpl_stats_ptr->mc_dep_dist += ((cur_dep_dist + mc_dep_dist) * overlap_area) / pix_num;

@@ -149,14 +149,11 @@ int64_t svt_av1_refine_integerized_param(GmControls* gm_ctrls, WarpedMotionParam
     }
     step = 1 << (5 - 1); //initial step=16
     for (i = 0; i < n_refinements; i++, step >>= 1) {
-        int32_t  best_param;
-        int32_t  curr_param;
-        int32_t* param;
         for (p = 0; p < n_params; ++p) {
             // Skip searches for parameters that are forced to be 0
-            param      = param_mat + p;
-            curr_param = *param;
-            best_param = curr_param;
+            int32_t* param      = param_mat + p;
+            int32_t  curr_param = *param;
+            int32_t  best_param = curr_param;
             // look to the left
             *param             = add_param_offset(p, curr_param, -step);
             int64_t step_error = svt_av1_warp_error(wm,

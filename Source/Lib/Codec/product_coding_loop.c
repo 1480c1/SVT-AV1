@@ -1871,7 +1871,6 @@ static void md_full_pel_search_large_lbd(svt_mv_cost_param* mv_cost_params, Mode
     }
 
     if (search_area_width & 7) {
-        uint32_t cost;
         for (int32_t refinement_pos_y = search_position_start_y; refinement_pos_y <= search_position_end_y;
              refinement_pos_y         = refinement_pos_y + sparse_search_step) {
             int32_t refinement_pos_x = search_position_start_x + (search_area_width & 0xfffffff8);
@@ -1881,12 +1880,12 @@ static void md_full_pel_search_large_lbd(svt_mv_cost_param* mv_cost_params, Mode
 
                 assert((ctx->blk_geom->bwidth >> 3) < 17);
 
-                cost = svt_nxm_sad_kernel(input_pic->y_buffer + input_origin_index,
-                                          input_pic->y_stride,
-                                          ref_pic->y_buffer + ref_origin_index,
-                                          ref_pic->y_stride,
-                                          ctx->blk_geom->bheight,
-                                          ctx->blk_geom->bwidth);
+                uint32_t cost = svt_nxm_sad_kernel(input_pic->y_buffer + input_origin_index,
+                                                   input_pic->y_stride,
+                                                   ref_pic->y_buffer + ref_origin_index,
+                                                   ref_pic->y_stride,
+                                                   ctx->blk_geom->bheight,
+                                                   ctx->blk_geom->bwidth);
 
                 Mv best_mv;
                 best_mv.x = mvx + (refinement_pos_x * 8);
@@ -9673,12 +9672,11 @@ static void md_encode_block(PictureControlSet* pcs, ModeDecisionContext* ctx, co
     }
     for (cand_class_it = CAND_CLASS_0; cand_class_it < CAND_CLASS_TOTAL; cand_class_it++) {
         //number of next level candidates could not exceed number of curr level candidates
-        uint32_t buffer_count_for_curr_class;
         ctx->md_stage_1_count[cand_class_it] = MIN(ctx->md_stage_0_count[cand_class_it],
                                                    ctx->md_stage_1_count[cand_class_it]);
 
         if (ctx->md_stage_0_count[cand_class_it] > 0 && ctx->md_stage_1_count[cand_class_it] > 0) {
-            buffer_count_for_curr_class = ctx->md_stage_1_count[cand_class_it] + 1;
+            uint32_t buffer_count_for_curr_class = ctx->md_stage_1_count[cand_class_it] + 1;
             buffer_total_count += buffer_count_for_curr_class;
             svt_aom_assert_err(buffer_total_count <= ctx->max_nics, "not enough cand buffers");
             //Input: md_stage_0_count[cand_class_it]  Output:  md_stage_1_count[cand_class_it]
