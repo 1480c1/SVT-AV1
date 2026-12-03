@@ -577,7 +577,6 @@ void svt_aom_choose_best_av1_mv_pred(ModeDecisionContext* ctx, MvReferenceFrame 
     Mv                              nearestmv[2] = {{{0}}, {{0}}};
     Mv                              nearmv[2];
     Mv                              ref_mv[2];
-    Mv                              mv;
 
     max_drl_index = svt_aom_get_max_drl_index(blk_ptr->av1xd->ref_mv_count[ref_frame], mode);
     // max_drl_index = 1;
@@ -591,6 +590,7 @@ void svt_aom_choose_best_av1_mv_pred(ModeDecisionContext* ctx, MvReferenceFrame 
         uint8_t  drli;
         uint32_t best_mv_cost = 0xFFFFFFFF;
         for (drli = 0; drli < max_drl_index; drli++) {
+            Mv                              mv;
             svt_aom_get_av1_mv_pred_drl(ctx, blk_ptr, ref_frame, is_compound, mode, drli, nearestmv, nearmv, ref_mv);
 
             //compute the rate for this drli Cand
