@@ -187,10 +187,10 @@ void svt_av1_cdef_filter_block_8xn_8_sse4_1(uint8_t* dst, int dstride, const uin
                                         v256_from_v128(_mm_unpackhi_epi8(p1, p0), _mm_unpacklo_epi8(p1, p0))));
 
         // Secondary near taps
-        tap = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE + s1o1)),
-                             _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE + s1o1)));
-        max = v256_max_s16(max, v256_andn(tap, v256_cmpeq_16(tap, large)));
-        min = v256_min_s16(min, tap);
+        tap        = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE + s1o1)),
+                                    _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE + s1o1)));
+        max        = v256_max_s16(max, v256_andn(tap, v256_cmpeq_16(tap, large)));
+        min        = v256_min_s16(min, tap);
         p0         = constrain(tap, row, sec_strength, sec_damping);
         tap        = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE - s1o1)),
                                     _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE - s1o1)));

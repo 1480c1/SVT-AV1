@@ -1886,7 +1886,7 @@ static INLINE void compute_stats_win7_avx2(const int16_t* const d, const int32_t
             const int16_t* di                         = d + i - 1;
             const int16_t* d_j                        = d + j - 1;
             __m256i        deltas[2 * WIENER_WIN - 1] = {_mm256_setzero_si256()};
-            __m256i        deltas_t[8], deltas_tt[4];
+            __m256i        deltas_tt[4];
 
             deltas_tt[0] = _mm256_setzero_si256();
             deltas_tt[1] = _mm256_setzero_si256();
@@ -1993,6 +1993,7 @@ static INLINE void compute_stats_win7_avx2(const int16_t* const d, const int32_t
                 deltas[0]            = _mm256_inserti128_si256(_mm256_castsi128_si256(delta0), delta1, 1);
                 deltas[1]            = _mm256_inserti128_si256(_mm256_castsi128_si256(delta2), delta3, 1);
             } else {
+                __m256i deltas_t[8];
                 deltas[0]  = hsub_32x8_to_64x4_avx2(deltas[0]);
                 deltas[1]  = hsub_32x8_to_64x4_avx2(deltas[1]);
                 deltas[2]  = hsub_32x8_to_64x4_avx2(deltas[2]);

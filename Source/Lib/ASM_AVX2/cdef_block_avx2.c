@@ -744,8 +744,8 @@ static void svt_cdef_filter_block_4xn_16_avx2(uint16_t* dst, int32_t dstride, co
         min        = _mm256_min_epi16(_mm256_min_epi16(_mm256_min_epi16(_mm256_min_epi16(min, p0), p1), p2), p3);
         p0         = constrain16(p0, row, sec_strength_256, sec_damping);
         p1         = constrain16(p1, row, sec_strength_256, sec_damping);
-        p2  = constrain16(p2, row, sec_strength_256, sec_damping);
-        p3  = constrain16(p3, row, sec_strength_256, sec_damping);
+        p2         = constrain16(p2, row, sec_strength_256, sec_damping);
+        p3         = constrain16(p3, row, sec_strength_256, sec_damping);
 
         // sum += sec_taps[0] * (p0 + p1 + p2 + p3)
         sum = _mm256_add_epi16(
@@ -900,8 +900,8 @@ static void svt_cdef_filter_block_4xn_8_avx2(uint8_t* dst, int32_t dstride, cons
             min        = _mm256_min_epi16(_mm256_min_epi16(_mm256_min_epi16(_mm256_min_epi16(min, p0), p1), p2), p3);
             p0         = constrain16(p0, row, sec_strength_256, sec_damping);
             p1         = constrain16(p1, row, sec_strength_256, sec_damping);
-            p2  = constrain16(p2, row, sec_strength_256, sec_damping);
-            p3  = constrain16(p3, row, sec_strength_256, sec_damping);
+            p2         = constrain16(p2, row, sec_strength_256, sec_damping);
+            p3         = constrain16(p3, row, sec_strength_256, sec_damping);
 
             // sum += sec_taps[0] * (p0 + p1 + p2 + p3)
             sum = _mm256_add_epi16(

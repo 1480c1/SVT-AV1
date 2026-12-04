@@ -510,9 +510,9 @@ static void svt_av1_cdef_filter_block_4xn_8_native_avx2(uint8_t* dst, int32_t ds
             mx   = _mm256_max_epu8(mx, tap);
             c0   = constrain8x32_avx2(tap, row, secthr, secdamp, secmask);
             tap  = LOAD2(base, -s1o1);
-            mn   = _mm256_min_epu8(mn, tap);
-            mx   = _mm256_max_epu8(mx, tap);
-            c1   = constrain8x32_avx2(tap, row, secthr, secdamp, secmask);
+            mn         = _mm256_min_epu8(mn, tap);
+            mx         = _mm256_max_epu8(mx, tap);
+            c1         = constrain8x32_avx2(tap, row, secthr, secdamp, secmask);
             tap        = LOAD2(base, s2o1);
             mn         = _mm256_min_epu8(mn, tap);
             mx         = _mm256_max_epu8(mx, tap);

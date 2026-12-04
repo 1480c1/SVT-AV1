@@ -360,7 +360,7 @@ static AOM_FORCE_INLINE void lpf_internal_14_sse2(__m128i* q6p6, __m128i* q5p5, 
     const __m128i zero = _mm_setzero_si128();
     const __m128i one  = _mm_set1_epi8(1);
     __m128i       mask, hev, flat;
-    __m128i       flat2_pq[6], flat_pq[3];
+    __m128i       flat_pq[3];
     __m128i       qs0ps0, qs1ps1;
     __m128i       p1p0, q1q0, qs1qs0, ps1ps0;
     __m128i       abs_p1p0;
@@ -517,6 +517,7 @@ static AOM_FORCE_INLINE void lpf_internal_14_sse2(__m128i* q6p6, __m128i* q5p5, 
         *q2p2      = _mm_or_si128(*q2p2, flat_pq[2]);
 
         if (0xffff != _mm_movemask_epi8(_mm_cmpeq_epi8(flat2, zero))) {
+            __m128i flat2_pq[6];
             flat2_p[0] = _mm_add_epi16(sum_p_0, _mm_add_epi16(work0_0, q0_16));
             flat2_q[0] = _mm_add_epi16(sum_p_0, _mm_add_epi16(_mm_srli_si128(work0_0, 8), pq_16[0]));
 
@@ -1382,11 +1383,13 @@ static AOM_FORCE_INLINE void highbd_lpf_internal_14_sse2(__m128i* p, __m128i* q,
     highbd_filter4_sse2(&p1p0, &q1q0, &hevhev, &mask, &qs0qs1, &ps0ps1, &t80, bd);
 
     // flat and wide flat calculations
-    __m128i flat_p[3], flat_q[3], flat_pq[3];
+    __m128i flat_pq[3];
     __m128i flat2_p[6], flat2_q[6];
     __m128i flat2_pq[6];
 
     {
+        __m128i       flat_p[3];
+        __m128i       flat_q[3];
         const __m128i eight = _mm_set1_epi16(8);
         const __m128i four  = _mm_set1_epi16(4);
         __m128i       sum_p = _mm_add_epi16(p[5], _mm_add_epi16(p[4], p[3]));

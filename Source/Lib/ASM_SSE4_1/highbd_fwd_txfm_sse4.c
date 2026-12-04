@@ -5649,9 +5649,9 @@ static void fdct16x16_N2_sse4_1(const __m128i* in, __m128i* out, int8_t bit, con
         v[20]      = _mm_add_epi32(v[20], x0);
         v[21]      = _mm_add_epi32(v[21], x1);
         v[20]      = _mm_add_epi32(v[20], rnding);
-        v[21] = _mm_add_epi32(v[21], rnding);
-        v[20] = _mm_srai_epi32(v[20], bit);
-        v[21] = _mm_srai_epi32(v[21], bit);
+        v[21]      = _mm_add_epi32(v[21], rnding);
+        v[20]      = _mm_srai_epi32(v[20], bit);
+        v[21]      = _mm_srai_epi32(v[21], bit);
 
         v[26] = _mm_mullo_epi32(u[20], cospi32);
         v[27] = _mm_mullo_epi32(u[21], cospi32);
@@ -6032,9 +6032,9 @@ static void fadst16x16_N2_sse4_1(const __m128i* in, __m128i* out, int8_t bit, co
         v[4]       = _mm_add_epi32(x0, y0);
         v[5]       = _mm_add_epi32(x1, y1);
         v[4]       = _mm_add_epi32(v[4], rnding);
-        v[5] = _mm_add_epi32(v[5], rnding);
-        v[4] = _mm_srai_epi32(v[4], bit);
-        v[5] = _mm_srai_epi32(v[5], bit);
+        v[5]       = _mm_add_epi32(v[5], rnding);
+        v[4]       = _mm_srai_epi32(v[4], bit);
+        v[5]       = _mm_srai_epi32(v[5], bit);
 
         v[6] = _mm_sub_epi32(x0, y0);
         v[7] = _mm_sub_epi32(x1, y1);

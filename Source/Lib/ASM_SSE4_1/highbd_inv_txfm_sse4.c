@@ -1661,7 +1661,7 @@ static void iadst16x16_sse4_1(__m128i* in, __m128i* out, int32_t bit) {
         x         = _mm_mullo_epi32(u[3], cospi32);
         v[2]      = _mm_add_epi32(y, x);
         v[2]      = _mm_add_epi32(v[2], rnding);
-        v[2] = _mm_srai_epi32(v[2], bit);
+        v[2]      = _mm_srai_epi32(v[2], bit);
 
         v[3] = _mm_sub_epi32(y, x);
         v[3] = _mm_add_epi32(v[3], rnding);
@@ -3771,7 +3771,7 @@ static void iadst16x16_new_sse4_1(__m128i* in, __m128i* out, int32_t bit, int32_
         x         = _mm_mullo_epi32(u[3], cospi32);
         v[2]      = _mm_add_epi32(y, x);
         v[2]      = _mm_add_epi32(v[2], rnding);
-        v[2] = _mm_srai_epi32(v[2], bit);
+        v[2]      = _mm_srai_epi32(v[2], bit);
 
         v[3] = _mm_sub_epi32(y, x);
         v[3] = _mm_add_epi32(v[3], rnding);
@@ -3894,9 +3894,9 @@ static void iadst16x16_low1_sse4_1(__m128i* in, __m128i* out, int32_t bit, int32
         x             = _mm_mullo_epi32(v[9], cospi8);
         temp2         = _mm_sub_epi32(temp2, x);
         temp2         = _mm_add_epi32(temp2, rnding);
-        temp2 = _mm_srai_epi32(temp2, bit);
-        v[8]  = temp1;
-        v[9]  = temp2;
+        temp2         = _mm_srai_epi32(temp2, bit);
+        v[8]          = temp1;
+        v[9]          = temp2;
 
         // stage 5
         v[4]  = v[0];
@@ -3948,7 +3948,7 @@ static void iadst16x16_low1_sse4_1(__m128i* in, __m128i* out, int32_t bit, int32
         x         = _mm_mullo_epi32(v[3], cospi32);
         v[2]      = _mm_add_epi32(y, x);
         v[2]      = _mm_add_epi32(v[2], rnding);
-        v[2] = _mm_srai_epi32(v[2], bit);
+        v[2]      = _mm_srai_epi32(v[2], bit);
 
         v[3] = _mm_sub_epi32(y, x);
         v[3] = _mm_add_epi32(v[3], rnding);
@@ -4143,8 +4143,8 @@ static void iadst16x16_low8_sse4_1(__m128i* in, __m128i* out, int32_t bit, int32
         x         = _mm_mullo_epi32(u[9], cospi56);
         u[8]      = _mm_mullo_epi32(u[8], cospi8);
         u[8]      = _mm_add_epi32(u[8], x);
-        u[8] = _mm_add_epi32(u[8], rnding);
-        u[8] = _mm_srai_epi32(u[8], bit);
+        u[8]      = _mm_add_epi32(u[8], rnding);
+        u[8]      = _mm_srai_epi32(u[8], bit);
 
         x    = _mm_mullo_epi32(u[9], cospi8);
         u[9] = _mm_sub_epi32(y, x);
