@@ -1364,9 +1364,9 @@ static bool apply_ref_use(PictureParentControlSet* pcs, PictureDecisionContext* 
 static void apply_ref_mgmt_events(PictureParentControlSet* pcs, PictureDecisionContext* ctx) {
     uint8_t    new_store_slot = (uint8_t)REF_FRAMES;
     const bool have_event     = pcs->ref_mgmt.store_id != 0 || pcs->ref_mgmt.clear_id != 0 || pcs->ref_mgmt.use_id != 0;
-    bool       events_ok      = have_event;
 
     if (have_event) {
+        bool events_ok = have_event;
         if (pcs->is_overlay) {
             SVT_ERROR("Ref-frame mgmt: ignoring events on AV1 overlay frame poc=%lu\n",
                       (unsigned long)pcs->picture_number);
