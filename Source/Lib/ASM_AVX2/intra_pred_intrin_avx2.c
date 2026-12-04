@@ -3192,7 +3192,7 @@ static void highbd_dr_prediction_z2_hxw_32bit_avx2(int32_t H, int32_t W, uint16_
     //   above[x+1] - above[x]
     // final pixels will be calculated as:
     //   (above[x] * 32 + 16 + (above[x+1] - above[x]) * shift) >> 5
-    __m256i a32, a0_1_x, a1_1_x, a16, c1;
+    __m256i a32, a16, c1;
     __m256i diff, min_base_y256, c3f, dy256, c1234, c0123, c8;
     DECLARE_ALIGNED(32, int, base_y_c[16]);
 
@@ -3263,8 +3263,8 @@ static void highbd_dr_prediction_z2_hxw_32bit_avx2(int32_t H, int32_t W, uint16_
                 a0_1_x128         = _mm_shuffle_epi8(a0_1_x128, *(__m128i*)highbd_load_maskx[base_shift8]);
                 a1_1_x128         = _mm_shuffle_epi8(a1_1_x128, *(__m128i*)highbd_load_maskx[base_shift8]);
 
-                a0_1_x = _mm256_cvtepu16_epi32(a0_1_x128);
-                a1_1_x = _mm256_cvtepu16_epi32(a1_1_x128);
+                __m256i a0_1_x = _mm256_cvtepu16_epi32(a0_1_x128);
+                __m256i a1_1_x = _mm256_cvtepu16_epi32(a1_1_x128);
 
                 r6    = _mm256_slli_epi32(_mm256_add_epi32(c0123, _mm256_add_epi32(j256, c8)), 6);
                 shift = _mm256_srli_epi32(_mm256_and_si256(_mm256_sub_epi32(r6, ydx), c3f), 1);
