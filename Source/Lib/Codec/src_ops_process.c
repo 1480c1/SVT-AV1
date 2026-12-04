@@ -1018,11 +1018,11 @@ static void tpl_mc_flow_dispenser_sb_generic(EncodeContext* enc_ctx, SequenceCon
         //Recon path
         if (best_mode == NEWMV) {
             // inter recon with rec_picture as reference pic
-            uint64_t ref_poc       = best_ref_poc;
             uint32_t list_index    = best_rf_idx < 4 ? 0 : 1;
             uint32_t ref_pic_index = best_rf_idx >= 4 ? (best_rf_idx - 4) : best_rf_idx;
 
             if (pcs->tpl_data.ref_in_slide_window[list_index][ref_pic_index]) {
+                uint64_t ref_poc       = best_ref_poc;
                 uint32_t ref_frame_idx = 0;
                 while (ref_frame_idx < MAX_TPL_LA_SW && enc_ctx->poc_map_idx[ref_frame_idx] != ref_poc) {
                     ref_frame_idx++;

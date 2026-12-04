@@ -2767,12 +2767,12 @@ static void inject_pme_candidates(PictureControlSet* pcs, ModeDecisionContext* c
 
         //single ref/list
         if (rf[1] == NONE_FRAME) {
-            MvReferenceFrame frame_type = rf[0];
-            uint8_t          list_idx   = get_list_idx(rf[0]);
-            uint8_t          ref_idx    = get_ref_frame_idx(rf[0]);
+            uint8_t list_idx = get_list_idx(rf[0]);
+            uint8_t ref_idx  = get_ref_frame_idx(rf[0]);
 
             if (ctx->valid_pme_mv[list_idx][ref_idx]) {
-                Mv to_inj_mv = ctx->best_pme_mv[list_idx][ref_idx];
+                MvReferenceFrame frame_type = rf[0];
+                Mv               to_inj_mv  = ctx->best_pme_mv[list_idx][ref_idx];
                 if ((ctx->injected_mv_count == 0 ||
                      mv_is_already_injected(ctx, to_inj_mv, to_inj_mv, frame_type) == false)) {
                     uint8_t drl_index = 0;
