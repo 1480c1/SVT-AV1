@@ -639,8 +639,8 @@ static INLINE void write_buffer_16x16_avx512_new(__m512i* in, uint16_t* output_r
         p         = _mm_packus_epi32(p, q);
         r         = _mm_packus_epi32(r, s);
         u0        = _mm256_castsi128_si256(p);
-        u0 = _mm256_insertf128_si256(u0, r, ONE);
-        u0 = highbd_clamp_epi16_avx512(u0, bd);
+        u0        = _mm256_insertf128_si256(u0, r, ONE);
+        u0        = highbd_clamp_epi16_avx512(u0, bd);
 
         _mm256_storeu_si256((__m256i*)output_w, u0);
 
@@ -2400,7 +2400,7 @@ static void idct64_avx512(__m512i* in, __m512i* out, const int8_t bit, int32_t d
 
 static void iidtx16_avx512(__m512i* in, __m512i* out, const int8_t bit, int32_t col_num) {
     (void)bit;
-    const uint8_t bits     = 12; // new_sqrt2_bits = 12
+    const uint8_t bits      = 12; // new_sqrt2_bits = 12
     const int32_t sqrt      = 2 * 5793; // 2 * new_sqrt2
     const __m512i newsqrt   = _mm512_set1_epi32(sqrt);
     const __m512i rounding  = _mm512_set1_epi32(1 << (bits - 1));

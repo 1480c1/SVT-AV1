@@ -153,7 +153,7 @@ void svt_aom_lpf_horizontal_6_quad_avx2(unsigned char* s, int p, const unsigned 
             q256_1 = _mm256_shuffle_epi8(q256_1, filter);
             q256_2 = _mm256_shuffle_epi8(q256_2, filter);
 
-            pixetFilter = _mm256_slli_epi16(_mm256_add_epi16(p256_2, _mm256_add_epi16(p256_1, p256_0)), 1);
+            pixetFilter     = _mm256_slli_epi16(_mm256_add_epi16(p256_2, _mm256_add_epi16(p256_1, p256_0)), 1);
             pixetFilter     = _mm256_add_epi16(pixetFilter, _mm256_add_epi16(p256_2, q256_0));
             pixetFilter     = _mm256_add_epi16(four, pixetFilter);
             res             = _mm256_srli_epi16(pixetFilter, 3);

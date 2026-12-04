@@ -84,7 +84,7 @@ static INLINE void load_buffer_16x16_avx512(const int16_t* input, __m512i* out, 
 
 static void fidtx16x16_avx512(const __m512i* in, __m512i* out, const int8_t bit, const int32_t col_num) {
     (void)bit;
-    const uint8_t bits     = 12; // new_sqrt2_bits = 12
+    const uint8_t bits      = 12; // new_sqrt2_bits = 12
     const int32_t sqrt      = 2 * 5793; // 2 * new_sqrt2
     const __m512i newsqrt   = _mm512_set1_epi32(sqrt);
     const __m512i rounding  = _mm512_set1_epi32(1 << (bits - 1));

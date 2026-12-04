@@ -263,8 +263,8 @@ static AOM_FORCE_INLINE void lpf_internal_14_dual_sse2(__m128i* q6p6, __m128i* q
         flat2         = _mm_max_epu8(work, flat2);
         flat2         = _mm_max_epu8(flat2, _mm_srli_si128(flat2, 8));
         flat2         = _mm_subs_epu8(flat2, one);
-        flat2 = _mm_cmpeq_epi8(flat2, zero);
-        flat2 = _mm_and_si128(flat2, flat); // flat2 & flat & mask
+        flat2         = _mm_cmpeq_epi8(flat2, zero);
+        flat2         = _mm_and_si128(flat2, flat); // flat2 & flat & mask
 
         // ~~~~~~~~~~ apply flat ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         flat      = _mm_unpacklo_epi64(flat, flat);

@@ -554,7 +554,7 @@ static void fidtx8x8_avx2(const __m256i* in, __m256i* out, int8_t bit, int32_t c
 
 static INLINE void fidtx16x8_avx2(const __m256i* in, __m256i* out, int8_t bit, int32_t col_num) {
     (void)bit;
-    const int32_t bits     = 12; // new_sqrt2_bits = 12
+    const int32_t bits      = 12; // new_sqrt2_bits = 12
     const int32_t sqrt      = 2 * 5793; // 2 * new_sqrt2
     const __m256i newsqrt   = _mm256_set1_epi32(sqrt);
     const __m256i rounding  = _mm256_set1_epi32(1 << (bits - 1));
@@ -1124,7 +1124,7 @@ static INLINE void col_txfm_16x16_rounding(__m256i* in, int32_t shift) {
 
 static void fidtx16x16_avx2(const __m256i* in, __m256i* out, int8_t bit, int32_t col_num) {
     (void)bit;
-    const int32_t bits     = 12; // new_sqrt2_bits = 12
+    const int32_t bits      = 12; // new_sqrt2_bits = 12
     const int32_t sqrt      = 2 * 5793; // 2 * new_sqrt2
     const __m256i newsqrt   = _mm256_set1_epi32(sqrt);
     const __m256i rounding  = _mm256_set1_epi32(1 << (bits - 1));
@@ -6144,7 +6144,7 @@ static void fidtx8xn_N2_col_avx2(const __m256i* in, __m256i* out, int8_t bit, in
 
 static void fidtx16x16_N2_row_avx2(const __m256i* in, __m256i* out, int8_t bit, int32_t col_num) {
     (void)bit;
-    const int32_t bits     = 12; // new_sqrt2_bits = 12
+    const int32_t bits      = 12; // new_sqrt2_bits = 12
     const int32_t sqrt      = 2 * 5793; // 2 * new_sqrt2
     const __m256i newsqrt   = _mm256_set1_epi32(sqrt);
     const __m256i rounding  = _mm256_set1_epi32(1 << (bits - 1));
@@ -8049,7 +8049,7 @@ static INLINE void fidtx4x8_row_N2_with_round_avx2(__m256i* input, __m256i* outp
         a_low         = _mm256_add_epi32(a_low, offset);
         a_low         = _mm256_srai_epi32(a_low, new_sqrt2_bits);
         a_low         = _mm256_add_epi32(a_low, rounding);
-        out[i] = _mm256_srai_epi32(a_low, shift);
+        out[i]        = _mm256_srai_epi32(a_low, shift);
     }
 
     // Transpose for 4x4
@@ -11204,7 +11204,7 @@ static void fadst16x16_N4_avx2(const __m256i* in, __m256i* out, int8_t bit, cons
 
 static void fidtx16x16_N4_avx2(const __m256i* in, __m256i* out, int8_t bit, int32_t col_num, int32_t step) {
     (void)bit;
-    const int32_t bits     = 12; // new_sqrt2_bits = 12
+    const int32_t bits      = 12; // new_sqrt2_bits = 12
     const int32_t sqrt      = 2 * 5793; // 2 * new_sqrt2
     const __m256i newsqrt   = _mm256_set1_epi32(sqrt);
     const __m256i rounding  = _mm256_set1_epi32(1 << (bits - 1));

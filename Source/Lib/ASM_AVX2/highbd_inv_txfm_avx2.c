@@ -1296,8 +1296,8 @@ static INLINE void write_buffer_16x16_new(__m256i* in, uint16_t* output_r, int32
         p         = _mm_packus_epi32(p, q);
         r         = _mm_packus_epi32(r, s);
         u1_a      = _mm256_castsi128_si256(p);
-        u1_a = _mm256_insertf128_si256(u1_a, r, 0x1);
-        u1_a = highbd_clamp_epi16_avx2(u1_a, bd);
+        u1_a      = _mm256_insertf128_si256(u1_a, r, 0x1);
+        u1_a      = highbd_clamp_epi16_avx2(u1_a, bd);
         _mm256_storeu_si256((__m256i*)output_w, u1_a);
 
         output_r += stride_r;
@@ -3961,7 +3961,7 @@ static void iidentity16_avx2(__m256i* in, __m256i* out, int32_t bit, int32_t do_
         a2         = _mm256_add_epi32(a2, offset);
         a3         = _mm256_add_epi32(a3, offset);
         v[i + 2]   = _mm256_srai_epi32(a2, new_sqrt2_bits);
-        v[i + 3] = _mm256_srai_epi32(a3, new_sqrt2_bits);
+        v[i + 3]   = _mm256_srai_epi32(a3, new_sqrt2_bits);
 
         a0       = _mm256_mullo_epi32(in[i + 4], fact);
         a1       = _mm256_mullo_epi32(in[i + 5], fact);

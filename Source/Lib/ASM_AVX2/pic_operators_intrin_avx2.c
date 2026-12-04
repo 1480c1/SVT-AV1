@@ -280,12 +280,10 @@ void svt_enc_msb_pack2d_avx2_intrin_al(uint8_t* in8_bit_buffer, uint32_t in8_str
                                        uint32_t width, uint32_t height) {
     //(out_pixel | n_bit_pixel) concatenation is done with unpacklo_epi8 and unpackhi_epi8
 
-    uint32_t y, x;
-
     __m128i out0, out1;
 
     if (width == 4) {
-        for (y = 0; y < height; y += 2) {
+        for (uint32_t y = 0; y < height; y += 2) {
             out0 = _mm_srli_epi16(_mm_unpacklo_epi8(_mm_cvtsi32_si128(*(uint32_t*)inn_bit_buffer),
                                                     _mm_cvtsi32_si128(*(uint32_t*)in8_bit_buffer)),
                                   6);
@@ -301,7 +299,7 @@ void svt_enc_msb_pack2d_avx2_intrin_al(uint8_t* in8_bit_buffer, uint32_t in8_str
             out16_bit_buffer += out_stride << 1;
         }
     } else if (width == 8) {
-        for (y = 0; y < height; y += 2) {
+        for (uint32_t y = 0; y < height; y += 2) {
             out0 = _mm_srli_epi16(
                 _mm_unpacklo_epi8(_mm_loadl_epi64((__m128i*)inn_bit_buffer), _mm_loadl_epi64((__m128i*)in8_bit_buffer)),
                 6);
@@ -317,7 +315,7 @@ void svt_enc_msb_pack2d_avx2_intrin_al(uint8_t* in8_bit_buffer, uint32_t in8_str
             out16_bit_buffer += out_stride << 1;
         }
     } else if (width == 16) {
-        for (y = 0; y < height; y += 2) {
+        for (uint32_t y = 0; y < height; y += 2) {
             __m128i in_n_bit        = _mm_loadu_si128((__m128i*)inn_bit_buffer);
             __m128i in_8_bit        = _mm_loadu_si128((__m128i*)in8_bit_buffer);
             __m128i in_n_bit_stride = _mm_loadu_si128((__m128i*)(inn_bit_buffer + inn_stride));
@@ -338,7 +336,7 @@ void svt_enc_msb_pack2d_avx2_intrin_al(uint8_t* in8_bit_buffer, uint32_t in8_str
             out16_bit_buffer += out_stride << 1;
         }
     } else if (width == 24) {
-        for (y = 0; y < height; y += 2) {
+        for (uint32_t y = 0; y < height; y += 2) {
             __m128i in_n_bit        = _mm_loadu_si128((__m128i*)inn_bit_buffer);
             __m128i in_8_bit        = _mm_loadu_si128((__m128i*)in8_bit_buffer);
             __m128i in_n_bit_stride = _mm_loadu_si128((__m128i*)(inn_bit_buffer + inn_stride));
@@ -369,7 +367,7 @@ void svt_enc_msb_pack2d_avx2_intrin_al(uint8_t* in8_bit_buffer, uint32_t in8_str
             out16_bit_buffer += out_stride << 1;
         }
     } else if (width == 32) {
-        for (y = 0; y < height; y += 2) {
+        for (uint32_t y = 0; y < height; y += 2) {
             __m256i in_n_bit        = _mm256_loadu_si256((__m256i*)inn_bit_buffer);
             __m256i in_8_bit        = _mm256_loadu_si256((__m256i*)in8_bit_buffer);
             __m256i in_n_bit_stride = _mm256_loadu_si256((__m256i*)(inn_bit_buffer + inn_stride));
@@ -397,7 +395,7 @@ void svt_enc_msb_pack2d_avx2_intrin_al(uint8_t* in8_bit_buffer, uint32_t in8_str
             out16_bit_buffer += out_stride << 1;
         }
     } else if (width == 48) {
-        for (y = 0; y < height; y += 2) {
+        for (uint32_t y = 0; y < height; y += 2) {
             __m256i in_n_bit           = _mm256_loadu_si256((__m256i*)inn_bit_buffer);
             __m256i in_8_bit           = _mm256_loadu_si256((__m256i*)in8_bit_buffer);
             __m256i in_n_bit_stride    = _mm256_loadu_si256((__m256i*)(inn_bit_buffer + inn_stride));
@@ -439,7 +437,7 @@ void svt_enc_msb_pack2d_avx2_intrin_al(uint8_t* in8_bit_buffer, uint32_t in8_str
             out16_bit_buffer += out_stride << 1;
         }
     } else if (width == 64) {
-        for (y = 0; y < height; y += 2) {
+        for (uint32_t y = 0; y < height; y += 2) {
             __m256i in_n_bit         = _mm256_loadu_si256((__m256i*)inn_bit_buffer);
             __m256i in_8_bit         = _mm256_loadu_si256((__m256i*)in8_bit_buffer);
             __m256i in_n_bit32       = _mm256_loadu_si256((__m256i*)(inn_bit_buffer + 32));
@@ -483,7 +481,7 @@ void svt_enc_msb_pack2d_avx2_intrin_al(uint8_t* in8_bit_buffer, uint32_t in8_str
             out16_bit_buffer += out_stride << 1;
         }
     } else if (width == 80) {
-        for (y = 0; y < height; y += 2) {
+        for (uint32_t y = 0; y < height; y += 2) {
             __m256i in_n_bit           = _mm256_loadu_si256((__m256i*)inn_bit_buffer);
             __m256i in_8_bit           = _mm256_loadu_si256((__m256i*)in8_bit_buffer);
             __m256i in_n_bit32         = _mm256_loadu_si256((__m256i*)(inn_bit_buffer + 32));
@@ -549,8 +547,8 @@ void svt_enc_msb_pack2d_avx2_intrin_al(uint8_t* in8_bit_buffer, uint32_t in8_str
         out_stride_diff -= width;
 
         if (!(width & 7)) {
-            for (x = 0; x < height; x += 2) {
-                for (y = 0; y < width; y += 8) {
+            for (uint32_t x = 0; x < height; x += 2) {
+                for (uint32_t y = 0; y < width; y += 8) {
                     out0 = _mm_srli_epi16(_mm_unpacklo_epi8(_mm_loadl_epi64((__m128i*)inn_bit_buffer),
                                                             _mm_loadl_epi64((__m128i*)in8_bit_buffer)),
                                           6);
@@ -570,8 +568,8 @@ void svt_enc_msb_pack2d_avx2_intrin_al(uint8_t* in8_bit_buffer, uint32_t in8_str
                 out16_bit_buffer += out_stride_diff;
             }
         } else {
-            for (x = 0; x < height; x += 2) {
-                for (y = 0; y < width; y += 4) {
+            for (uint32_t x = 0; x < height; x += 2) {
+                for (uint32_t y = 0; y < width; y += 4) {
                     out0 = _mm_srli_epi16(_mm_unpacklo_epi8(_mm_cvtsi32_si128(*(uint32_t*)inn_bit_buffer),
                                                             _mm_cvtsi32_si128(*(uint32_t*)in8_bit_buffer)),
                                           6);

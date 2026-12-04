@@ -6335,7 +6335,7 @@ static void fidtx8xn_N2_col_sse4_1(const __m128i* in, __m128i* out, int8_t bit, 
 
 static void fidtx16x16_N2_row_sse4_1(const __m128i* in, __m128i* out, int8_t bit, int32_t col_num) {
     (void)bit;
-    const int32_t bits     = 12; // new_sqrt2_bits = 12
+    const int32_t bits      = 12; // new_sqrt2_bits = 12
     const int32_t sqrt      = 2 * 5793; // 2 * new_sqrt2
     const __m128i newsqrt   = _mm_set1_epi32(sqrt);
     const __m128i rounding  = _mm_set1_epi32(1 << (bits - 1));
@@ -8383,7 +8383,7 @@ static INLINE void fidtx4x8_row_N2_with_round_sse4_1(__m128i* input, __m128i* ou
         a_low         = _mm_add_epi32(a_low, offset);
         a_low         = _mm_srai_epi32(a_low, new_sqrt2_bits);
         a_low         = _mm_add_epi32(a_low, rounding);
-        out[i] = _mm_srai_epi32(a_low, shift);
+        out[i]        = _mm_srai_epi32(a_low, shift);
     }
 
     // Transpose 4x4 32-bit
@@ -11495,7 +11495,7 @@ static void fadst16x16_N4_sse4_1(const __m128i* in, __m128i* out, int8_t bit, co
 
 static void fidtx16x16_N4_sse4_1(const __m128i* in, __m128i* out, int8_t bit, int32_t col_num, int32_t step) {
     (void)bit;
-    const int32_t bits     = 12; // new_sqrt2_bits = 12
+    const int32_t bits      = 12; // new_sqrt2_bits = 12
     const int32_t sqrt      = 2 * 5793; // 2 * new_sqrt2
     const __m128i newsqrt   = _mm_set1_epi32(sqrt);
     const __m128i rounding  = _mm_set1_epi32(1 << (bits - 1));
