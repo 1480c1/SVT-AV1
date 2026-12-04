@@ -2358,8 +2358,8 @@ static uint8_t check_temporal_mv_size(PictureControlSet* pcs, ModeDecisionContex
     int32_t     mi_row         = ctx->blk_org_y >> MI_SIZE_LOG2;
     int32_t     mi_col         = ctx->blk_org_x >> MI_SIZE_LOG2;
     TPL_MV_REF* prev_frame_mvs = pcs->tpl_mvs + (mi_row >> 1) * (cm->mi_stride >> 1) + (mi_col >> 1);
-    TPL_MV_REF* mv             = prev_frame_mvs;
     if (prev_frame_mvs->mfmv0.as_int != INVALID_MV) {
+        TPL_MV_REF* mv = prev_frame_mvs;
         if (ABS(mv->mfmv0.y) > MEDIUM_TEMPORAL_MV_TH || ABS(mv->mfmv0.x) > MEDIUM_TEMPORAL_MV_TH) {
             search_area_multiplier = MAX(2, search_area_multiplier);
         } else if (ABS(mv->mfmv0.y) > LOW_TEMPORAL_MV_TH || ABS(mv->mfmv0.x) > LOW_TEMPORAL_MV_TH) {
