@@ -262,9 +262,6 @@ static bool scene_transition_detector(PictureDecisionContext* pd_ctx, SequenceCo
 
     // calculating the frame threshold based on the number of 64x64 blocks in the frame
 
-    bool is_abrupt_change; // this variable signals an abrupt change (scene change or flash)
-    bool is_scene_change; // this variable signals a frame representing a scene change
-
     uint32_t** ahd_running_avg = pd_ctx->ahd_running_avg;
 
     uint32_t region_in_picture_width_index;
@@ -294,8 +291,8 @@ static bool scene_transition_detector(PictureDecisionContext* pd_ctx, SequenceCo
              region_in_picture_height_index++) { // loop over vertical regions
 
             uint32_t region_threshold;
-            is_abrupt_change = false;
-            is_scene_change  = false;
+            bool     is_abrupt_change = false; // this variable signals an abrupt change (scene change or flash)
+            bool     is_scene_change  = false; // this variable signals a frame representing a scene change
 
             // accumulative histogram (absolute) differences between the past and current frame
             uint32_t ahd = 0;

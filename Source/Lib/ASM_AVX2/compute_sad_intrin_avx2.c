@@ -195,7 +195,6 @@ static void sad_loop_kernel_generalized_avx2(
     __m256i        ss0, ss1, ss2, ss3, ss4, ss5, ss6, ss7;
     __m256i        ss8, ss9, ss10, ss11;
     uint32_t       low_sum = 0xffffff;
-    uint32_t       tem_sum_1;
     int16_t        x_best = *x_search_center, y_best = *y_search_center;
     uint32_t       leftover = search_area_width & 7;
 
@@ -367,8 +366,8 @@ static void sad_loop_kernel_generalized_avx2(
             if (leftover && (j + 8) >= search_area_width) {
                 s3 = _mm_or_si128(s3, leftover_mask);
             }
-            s3        = _mm_minpos_epu16(s3);
-            tem_sum_1 = _mm_extract_epi16(s3, 0);
+            s3                 = _mm_minpos_epu16(s3);
+            uint32_t tem_sum_1 = _mm_extract_epi16(s3, 0);
             if (tem_sum_1 < low_sum) {
                 if (tem_sum_1 != 0xFFFF) { // no overflow
                     low_sum = tem_sum_1;
