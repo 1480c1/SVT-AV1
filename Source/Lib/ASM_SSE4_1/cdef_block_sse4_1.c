@@ -128,7 +128,6 @@ void svt_av1_cdef_filter_block_8xn_8_sse4_1(uint8_t* dst, int dstride, const uin
                                             int sec_strength, int dir, int pri_damping, int sec_damping,
                                             int coeff_shift, uint8_t height, uint8_t subsampling_factor) {
     int           i;
-    __m128i       p0, p1, p2, p3;
     v256          sum, row, res, tap;
     v256          max, min, large = v256_dup_16(CDEF_VERY_LARGE);
     const int32_t po1  = svt_aom_eb_cdef_directions[dir][0];
@@ -154,16 +153,16 @@ void svt_av1_cdef_filter_block_8xn_8_sse4_1(uint8_t* dst, int dstride, const uin
 
         max = min = row;
         // Primary near taps
-        tap = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE + po1)),
-                             _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE + po1)));
-        max = v256_max_s16(max, v256_andn(tap, v256_cmpeq_16(tap, large)));
-        min = v256_min_s16(min, tap);
-        p0  = constrain(tap, row, pri_strength, pri_damping);
-        tap = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE - po1)),
-                             _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE - po1)));
-        max = v256_max_s16(max, v256_andn(tap, v256_cmpeq_16(tap, large)));
-        min = v256_min_s16(min, tap);
-        p1  = constrain(tap, row, pri_strength, pri_damping);
+        tap        = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE + po1)),
+                                    _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE + po1)));
+        max        = v256_max_s16(max, v256_andn(tap, v256_cmpeq_16(tap, large)));
+        min        = v256_min_s16(min, tap);
+        __m128i p0 = constrain(tap, row, pri_strength, pri_damping);
+        tap        = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE - po1)),
+                                    _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE - po1)));
+        max        = v256_max_s16(max, v256_andn(tap, v256_cmpeq_16(tap, large)));
+        min        = v256_min_s16(min, tap);
+        __m128i p1 = constrain(tap, row, pri_strength, pri_damping);
 
         // sum += pri_taps[0] * (p0 + p1)
         sum = v256_add_16(sum,
@@ -198,16 +197,16 @@ void svt_av1_cdef_filter_block_8xn_8_sse4_1(uint8_t* dst, int dstride, const uin
         max = v256_max_s16(max, v256_andn(tap, v256_cmpeq_16(tap, large)));
         min = v256_min_s16(min, tap);
         p1  = constrain(tap, row, sec_strength, sec_damping);
-        tap = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE + s2o1)),
-                             _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE + s2o1)));
-        max = v256_max_s16(max, v256_andn(tap, v256_cmpeq_16(tap, large)));
-        min = v256_min_s16(min, tap);
-        p2  = constrain(tap, row, sec_strength, sec_damping);
-        tap = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE - s2o1)),
-                             _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE - s2o1)));
-        max = v256_max_s16(max, v256_andn(tap, v256_cmpeq_16(tap, large)));
-        min = v256_min_s16(min, tap);
-        p3  = constrain(tap, row, sec_strength, sec_damping);
+        tap        = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE + s2o1)),
+                                    _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE + s2o1)));
+        max        = v256_max_s16(max, v256_andn(tap, v256_cmpeq_16(tap, large)));
+        min        = v256_min_s16(min, tap);
+        __m128i p2 = constrain(tap, row, sec_strength, sec_damping);
+        tap        = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE - s2o1)),
+                                    _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE - s2o1)));
+        max        = v256_max_s16(max, v256_andn(tap, v256_cmpeq_16(tap, large)));
+        min        = v256_min_s16(min, tap);
+        __m128i p3 = constrain(tap, row, sec_strength, sec_damping);
 
         // sum += sec_taps[0] * (p0 + p1 + p2 + p3)
         p0  = _mm_add_epi8(p0, p1);
@@ -262,7 +261,7 @@ void svt_av1_cdef_filter_block_8xn_8_sse4_1(uint8_t* dst, int dstride, const uin
 void svt_av1_cdef_filter_block_4xn_8_sse4_1(uint8_t* dst, int dstride, const uint16_t* in, int pri_strength,
                                             int sec_strength, int dir, int pri_damping, int sec_damping,
                                             int coeff_shift, uint8_t height, uint8_t subsampling_factor) {
-    __m128i       p0, p1, p2, p3;
+    __m128i       p0, p1;
     v256          sum, row, tap, res;
     v256          max, min, large = v256_dup_16(CDEF_VERY_LARGE);
     const int32_t po1  = svt_aom_eb_cdef_directions[dir][0];
@@ -356,14 +355,14 @@ void svt_av1_cdef_filter_block_4xn_8_sse4_1(uint8_t* dst, int dstride, const uin
                                 _mm_loadl_epi64((__m128i*)(in + (i + (3 * subsampling_factor)) * CDEF_BSTRIDE + s2o1)));
             max = v256_max_s16(max, v256_andn(tap, v256_cmpeq_16(tap, large)));
             min = v256_min_s16(min, tap);
-            p2  = constrain(tap, row, sec_strength, sec_damping);
+            __m128i p2 = constrain(tap, row, sec_strength, sec_damping);
             tap = v256_from_v64(_mm_loadl_epi64((__m128i*)(in + i * CDEF_BSTRIDE - s2o1)),
                                 _mm_loadl_epi64((__m128i*)(in + (i + (1 * subsampling_factor)) * CDEF_BSTRIDE - s2o1)),
                                 _mm_loadl_epi64((__m128i*)(in + (i + (2 * subsampling_factor)) * CDEF_BSTRIDE - s2o1)),
                                 _mm_loadl_epi64((__m128i*)(in + (i + (3 * subsampling_factor)) * CDEF_BSTRIDE - s2o1)));
             max = v256_max_s16(max, v256_andn(tap, v256_cmpeq_16(tap, large)));
             min = v256_min_s16(min, tap);
-            p3  = constrain(tap, row, sec_strength, sec_damping);
+            __m128i p3 = constrain(tap, row, sec_strength, sec_damping);
 
             // sum += sec_taps[0] * (p0 + p1 + p2 + p3)
             p0  = _mm_add_epi8(p0, p1);

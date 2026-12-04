@@ -65,15 +65,14 @@ static uint32_t calculate_squared_errors_sum_no_div_avx2(const uint8_t* s, int s
     unsigned int i, j;
 
     __m256i sum = _mm256_setzero_si256();
-    __m256i s_16, p_16, dif;
 
     for (i = 0; i < h; i++) {
         for (j = 0; j < w; j += 16) {
-            s_16 = _mm256_cvtepu8_epi16(_mm_loadu_si128((const __m128i*)(s + i * s_stride + j)));
-            p_16 = _mm256_cvtepu8_epi16(_mm_loadu_si128((const __m128i*)(p + i * p_stride + j)));
+            __m256i s_16 = _mm256_cvtepu8_epi16(_mm_loadu_si128((const __m128i*)(s + i * s_stride + j)));
+            __m256i p_16 = _mm256_cvtepu8_epi16(_mm_loadu_si128((const __m128i*)(p + i * p_stride + j)));
 
-            dif = _mm256_sub_epi16(s_16, p_16);
-            sum = _mm256_add_epi32(sum, _mm256_madd_epi16(dif, dif));
+            __m256i dif = _mm256_sub_epi16(s_16, p_16);
+            sum         = _mm256_add_epi32(sum, _mm256_madd_epi16(dif, dif));
         }
     }
     __m128i sum_128 = _mm_add_epi32(_mm256_castsi256_si128(sum), _mm256_extracti128_si256(sum, 0x1));
@@ -89,14 +88,13 @@ static void calculate_squared_errors_sum_2x8xh_no_div_avx2(const uint8_t* s, int
     unsigned int i;
 
     __m256i sum = _mm256_setzero_si256();
-    __m256i s_16, p_16, dif;
 
     for (i = 0; i < h; i++) {
-        s_16 = _mm256_cvtepu8_epi16(_mm_loadu_si128((const __m128i*)(s + i * s_stride)));
-        p_16 = _mm256_cvtepu8_epi16(_mm_loadu_si128((const __m128i*)(p + i * p_stride)));
+        __m256i s_16 = _mm256_cvtepu8_epi16(_mm_loadu_si128((const __m128i*)(s + i * s_stride)));
+        __m256i p_16 = _mm256_cvtepu8_epi16(_mm_loadu_si128((const __m128i*)(p + i * p_stride)));
 
-        dif = _mm256_sub_epi16(s_16, p_16);
-        sum = _mm256_add_epi32(sum, _mm256_madd_epi16(dif, dif));
+        __m256i dif = _mm256_sub_epi16(s_16, p_16);
+        sum         = _mm256_add_epi32(sum, _mm256_madd_epi16(dif, dif));
     }
     sum = _mm256_hadd_epi32(sum, sum);
     sum = _mm256_hadd_epi32(sum, sum);
@@ -112,15 +110,14 @@ static uint32_t calculate_squared_errors_sum_no_div_highbd_avx2(const uint16_t* 
     unsigned int i, j;
 
     __m256i sum = _mm256_setzero_si256();
-    __m256i s_16, p_16, dif;
 
     for (i = 0; i < h; i++) {
         for (j = 0; j < w; j += 16) {
-            s_16 = _mm256_loadu_si256((const __m256i*)(s + i * s_stride + j));
-            p_16 = _mm256_loadu_si256((const __m256i*)(p + i * p_stride + j));
+            __m256i s_16 = _mm256_loadu_si256((const __m256i*)(s + i * s_stride + j));
+            __m256i p_16 = _mm256_loadu_si256((const __m256i*)(p + i * p_stride + j));
 
-            dif = _mm256_sub_epi16(s_16, p_16);
-            sum = _mm256_add_epi32(sum, _mm256_madd_epi16(dif, dif));
+            __m256i dif = _mm256_sub_epi16(s_16, p_16);
+            sum         = _mm256_add_epi32(sum, _mm256_madd_epi16(dif, dif));
         }
     }
     __m128i sum_128 = _mm_add_epi32(_mm256_castsi256_si128(sum), _mm256_extracti128_si256(sum, 0x1));
@@ -137,14 +134,13 @@ static void calculate_squared_errors_sum_2x8xh_no_div_highbd_avx2(const uint16_t
     unsigned int i;
 
     __m256i sum = _mm256_setzero_si256();
-    __m256i s_16, p_16, dif;
 
     for (i = 0; i < h; i++) {
-        s_16 = _mm256_loadu_si256((const __m256i*)(s + i * s_stride));
-        p_16 = _mm256_loadu_si256((const __m256i*)(p + i * p_stride));
+        __m256i s_16 = _mm256_loadu_si256((const __m256i*)(s + i * s_stride));
+        __m256i p_16 = _mm256_loadu_si256((const __m256i*)(p + i * p_stride));
 
-        dif = _mm256_sub_epi16(s_16, p_16);
-        sum = _mm256_add_epi32(sum, _mm256_madd_epi16(dif, dif));
+        __m256i dif = _mm256_sub_epi16(s_16, p_16);
+        sum         = _mm256_add_epi32(sum, _mm256_madd_epi16(dif, dif));
     }
     sum = _mm256_hadd_epi32(sum, sum);
     sum = _mm256_hadd_epi32(sum, sum);

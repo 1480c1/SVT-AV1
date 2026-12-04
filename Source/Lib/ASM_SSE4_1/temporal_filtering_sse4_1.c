@@ -65,15 +65,14 @@ static uint32_t calculate_squared_errors_sum_no_div_sse4_1(const uint8_t* s, int
     unsigned int i, j;
 
     __m128i sum = _mm_setzero_si128();
-    __m128i s_8, p_8, dif;
 
     for (i = 0; i < h; i++) {
         for (j = 0; j < w; j += 8) {
-            s_8 = _mm_cvtepu8_epi16(_mm_loadl_epi64((const __m128i*)(s + i * s_stride + j)));
-            p_8 = _mm_cvtepu8_epi16(_mm_loadl_epi64((const __m128i*)(p + i * p_stride + j)));
+            __m128i s_8 = _mm_cvtepu8_epi16(_mm_loadl_epi64((const __m128i*)(s + i * s_stride + j)));
+            __m128i p_8 = _mm_cvtepu8_epi16(_mm_loadl_epi64((const __m128i*)(p + i * p_stride + j)));
 
-            dif = _mm_sub_epi16(s_8, p_8);
-            sum = _mm_add_epi32(sum, _mm_madd_epi16(dif, dif));
+            __m128i dif = _mm_sub_epi16(s_8, p_8);
+            sum         = _mm_add_epi32(sum, _mm_madd_epi16(dif, dif));
         }
     }
 
@@ -118,15 +117,14 @@ static uint32_t calculate_squared_errors_sum_no_div_highbd_sse4_1(const uint16_t
     unsigned int i, j;
 
     __m128i sum = _mm_setzero_si128();
-    __m128i s_16, p_16, dif;
 
     for (i = 0; i < h; i++) {
         for (j = 0; j < w; j += 8) {
-            s_16 = _mm_loadu_si128((const __m128i*)(s + i * s_stride + j));
-            p_16 = _mm_loadu_si128((const __m128i*)(p + i * p_stride + j));
+            __m128i s_16 = _mm_loadu_si128((const __m128i*)(s + i * s_stride + j));
+            __m128i p_16 = _mm_loadu_si128((const __m128i*)(p + i * p_stride + j));
 
-            dif = _mm_sub_epi16(s_16, p_16);
-            sum = _mm_add_epi32(sum, _mm_madd_epi16(dif, dif));
+            __m128i dif = _mm_sub_epi16(s_16, p_16);
+            sum         = _mm_add_epi32(sum, _mm_madd_epi16(dif, dif));
         }
     }
 

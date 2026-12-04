@@ -1308,7 +1308,7 @@ static INLINE void compute_stats_win5_avx2(const int16_t* const d, const int32_t
 
             if (h8 != height) {
                 const __m256i perm = _mm256_setr_epi32(1, 2, 3, 4, 5, 6, 7, 0);
-                __m128i       dd128, ds128;
+                __m128i       dd128;
 
                 ds[0] = _mm256_insert_epi16(ds[0], d_j[0 * d_stride], 0);
                 ds[0] = _mm256_insert_epi16(ds[0], d_j[0 * d_stride + width], 1);
@@ -1335,10 +1335,10 @@ static INLINE void compute_stats_win5_avx2(const int16_t* const d, const int32_t
                     t     = _mm_insert_epi16(t, di[0 * d_stride + width], 1);
                     dd[0] = _mm256_broadcastd_epi32(t);
 
-                    ds128 = _mm_cvtsi32_si128(d_j[0 * d_stride]);
-                    ds128 = _mm_insert_epi16(ds128, d_j[0 * d_stride + width], 1);
-                    ds128 = _mm_unpacklo_epi32(ds128, ds128);
-                    ds128 = _mm_unpacklo_epi32(ds128, ds128);
+                    __m128i ds128 = _mm_cvtsi32_si128(d_j[0 * d_stride]);
+                    ds128         = _mm_insert_epi16(ds128, d_j[0 * d_stride + width], 1);
+                    ds128         = _mm_unpacklo_epi32(ds128, ds128);
+                    ds128         = _mm_unpacklo_epi32(ds128, ds128);
 
                     dd128 = _mm_insert_epi16(dd128, -di[4 * d_stride], 6);
                     dd128 = _mm_insert_epi16(dd128, di[4 * d_stride + width], 7);
