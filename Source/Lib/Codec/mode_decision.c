@@ -574,8 +574,6 @@ void svt_aom_choose_best_av1_mv_pred(ModeDecisionContext* ctx, MvReferenceFrame 
     struct MdRateEstimationContext* md_rate_est_ctx = ctx->md_rate_est_ctx;
     BlkStruct*                      blk_ptr         = ctx->blk_ptr;
     uint8_t                         max_drl_index;
-    Mv                              nearestmv[2] = {{{0}}, {{0}}};
-    Mv                              nearmv[2];
     Mv                              ref_mv[2];
 
     max_drl_index = svt_aom_get_max_drl_index(blk_ptr->av1xd->ref_mv_count[ref_frame], mode);
@@ -587,6 +585,8 @@ void svt_aom_choose_best_av1_mv_pred(ModeDecisionContext* ctx, MvReferenceFrame 
         best_pred_mv[0] = ctx->ref_mv_stack[ref_frame][0].this_mv;
         best_pred_mv[1] = ctx->ref_mv_stack[ref_frame][0].comp_mv;
     } else {
+        Mv       nearestmv[2] = {{{0}}, {{0}}};
+        Mv       nearmv[2];
         uint8_t  drli;
         uint32_t best_mv_cost = 0xFFFFFFFF;
         for (drli = 0; drli < max_drl_index; drli++) {
