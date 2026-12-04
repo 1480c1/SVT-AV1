@@ -2116,7 +2116,7 @@ static void fdct16x16_sse4_1(__m128i* in, __m128i* out, int bit, const int col_n
     const __m128i  cospi12  = _mm_set1_epi32(cospi[12]);
     const __m128i  cospi52  = _mm_set1_epi32(cospi[52]);
     const __m128i  rnding   = _mm_set1_epi32(1 << (bit - 1));
-    __m128i        u[16], v[16], x;
+    __m128i        u[16], v[16];
     int            col;
 
     // Calculate the column 0, 1, 2, 3
@@ -2152,11 +2152,11 @@ static void fdct16x16_sse4_1(__m128i* in, __m128i* out, int bit, const int col_n
         v[8] = u[8];
         v[9] = u[9];
 
-        v[10] = _mm_mullo_epi32(u[10], cospim32);
-        x     = _mm_mullo_epi32(u[13], cospi32);
-        v[10] = _mm_add_epi32(v[10], x);
-        v[10] = _mm_add_epi32(v[10], rnding);
-        v[10] = _mm_srai_epi32(v[10], bit);
+        v[10]     = _mm_mullo_epi32(u[10], cospim32);
+        __m128i x = _mm_mullo_epi32(u[13], cospi32);
+        v[10]     = _mm_add_epi32(v[10], x);
+        v[10]     = _mm_add_epi32(v[10], rnding);
+        v[10]     = _mm_srai_epi32(v[10], bit);
 
         v[13] = _mm_mullo_epi32(u[10], cospi32);
         x     = _mm_mullo_epi32(u[13], cospim32);
@@ -2507,7 +2507,7 @@ static void fadst16x16_sse4_1(__m128i* in, __m128i* out, int bit, const int num_
     const __m128i  rnding   = _mm_set1_epi32(1 << (bit - 1));
     const __m128i  zero     = _mm_setzero_si128();
 
-    __m128i u[16], v[16], x, y;
+    __m128i u[16], v[16];
     int     col;
 
     for (col = 0; col < num_cols; ++col) {
@@ -2534,11 +2534,11 @@ static void fadst16x16_sse4_1(__m128i* in, __m128i* out, int bit, const int num_
         v[0] = u[0];
         v[1] = u[1];
 
-        x    = _mm_mullo_epi32(u[2], cospi32);
-        y    = _mm_mullo_epi32(u[3], cospi32);
-        v[2] = _mm_add_epi32(x, y);
-        v[2] = _mm_add_epi32(v[2], rnding);
-        v[2] = _mm_srai_epi32(v[2], bit);
+        __m128i x = _mm_mullo_epi32(u[2], cospi32);
+        __m128i y = _mm_mullo_epi32(u[3], cospi32);
+        v[2]      = _mm_add_epi32(x, y);
+        v[2]      = _mm_add_epi32(v[2], rnding);
+        v[2]      = _mm_srai_epi32(v[2], bit);
 
         v[3] = _mm_sub_epi32(x, y);
         v[3] = _mm_add_epi32(v[3], rnding);
@@ -5581,7 +5581,7 @@ static void fdct16x16_N2_sse4_1(const __m128i* in, __m128i* out, int8_t bit, con
     const __m128i  cospi12  = _mm_set1_epi32(cospi[12]);
     const __m128i  cospi52  = _mm_set1_epi32(cospi[52]);
     const __m128i  rnding   = _mm_set1_epi32(1 << (bit - 1));
-    __m128i        u[32], v[32], x0, x1;
+    __m128i        u[32], v[32];
     int32_t        col;
 
     for (col = 0; col < size; ++col) {
@@ -5642,13 +5642,13 @@ static void fdct16x16_N2_sse4_1(const __m128i* in, __m128i* out, int8_t bit, con
         v[18] = u[18];
         v[19] = u[19];
 
-        v[20] = _mm_mullo_epi32(u[20], cospim32);
-        v[21] = _mm_mullo_epi32(u[21], cospim32);
-        x0    = _mm_mullo_epi32(u[26], cospi32);
-        x1    = _mm_mullo_epi32(u[27], cospi32);
-        v[20] = _mm_add_epi32(v[20], x0);
-        v[21] = _mm_add_epi32(v[21], x1);
-        v[20] = _mm_add_epi32(v[20], rnding);
+        v[20]      = _mm_mullo_epi32(u[20], cospim32);
+        v[21]      = _mm_mullo_epi32(u[21], cospim32);
+        __m128i x0 = _mm_mullo_epi32(u[26], cospi32);
+        __m128i x1 = _mm_mullo_epi32(u[27], cospi32);
+        v[20]      = _mm_add_epi32(v[20], x0);
+        v[21]      = _mm_add_epi32(v[21], x1);
+        v[20]      = _mm_add_epi32(v[20], rnding);
         v[21] = _mm_add_epi32(v[21], rnding);
         v[20] = _mm_srai_epi32(v[20], bit);
         v[21] = _mm_srai_epi32(v[21], bit);
@@ -5980,7 +5980,7 @@ static void fadst16x16_N2_sse4_1(const __m128i* in, __m128i* out, int8_t bit, co
     const __m128i  rnding   = _mm_set1_epi32(1 << (bit - 1));
     const __m128i  zero     = _mm_setzero_si128();
 
-    __m128i u[32], v[32], x0, x1, y0, y1;
+    __m128i u[32], v[32];
     int32_t col;
 
     for (col = 0; col < size; ++col) {
@@ -6025,13 +6025,13 @@ static void fadst16x16_N2_sse4_1(const __m128i* in, __m128i* out, int8_t bit, co
         v[2] = u[2];
         v[3] = u[3];
 
-        x0   = _mm_mullo_epi32(u[4], cospi32);
-        x1   = _mm_mullo_epi32(u[5], cospi32);
-        y0   = _mm_mullo_epi32(u[6], cospi32);
-        y1   = _mm_mullo_epi32(u[7], cospi32);
-        v[4] = _mm_add_epi32(x0, y0);
-        v[5] = _mm_add_epi32(x1, y1);
-        v[4] = _mm_add_epi32(v[4], rnding);
+        __m128i x0 = _mm_mullo_epi32(u[4], cospi32);
+        __m128i x1 = _mm_mullo_epi32(u[5], cospi32);
+        __m128i y0 = _mm_mullo_epi32(u[6], cospi32);
+        __m128i y1 = _mm_mullo_epi32(u[7], cospi32);
+        v[4]       = _mm_add_epi32(x0, y0);
+        v[5]       = _mm_add_epi32(x1, y1);
+        v[4]       = _mm_add_epi32(v[4], rnding);
         v[5] = _mm_add_epi32(v[5], rnding);
         v[4] = _mm_srai_epi32(v[4], bit);
         v[5] = _mm_srai_epi32(v[5], bit);
@@ -11131,7 +11131,7 @@ static void fdct16x16_N4_sse4_1(const __m128i* in, __m128i* out, int8_t bit, con
     const __m128i  cospi12  = _mm_set1_epi32(cospi[12]);
     const __m128i  cospi52  = _mm_set1_epi32(cospi[52]);
     const __m128i  rnding   = _mm_set1_epi32(1 << (bit - 1));
-    __m128i        u[16], v[16], x;
+    __m128i        u[16], v[16];
     int32_t        col;
 
     for (col = 0; col < size; ++col) {
@@ -11166,11 +11166,11 @@ static void fdct16x16_N4_sse4_1(const __m128i* in, __m128i* out, int8_t bit, con
         v[8] = u[8];
         v[9] = u[9];
 
-        v[10] = _mm_mullo_epi32(u[10], cospim32);
-        x     = _mm_mullo_epi32(u[13], cospi32);
-        v[10] = _mm_add_epi32(v[10], x);
-        v[10] = _mm_add_epi32(v[10], rnding);
-        v[10] = _mm_srai_epi32(v[10], bit);
+        v[10]     = _mm_mullo_epi32(u[10], cospim32);
+        __m128i x = _mm_mullo_epi32(u[13], cospi32);
+        v[10]     = _mm_add_epi32(v[10], x);
+        v[10]     = _mm_add_epi32(v[10], rnding);
+        v[10]     = _mm_srai_epi32(v[10], bit);
 
         v[13] = _mm_mullo_epi32(u[10], cospi32);
         x     = _mm_mullo_epi32(u[13], cospim32);
@@ -11321,7 +11321,7 @@ static void fadst16x16_N4_sse4_1(const __m128i* in, __m128i* out, int8_t bit, co
     const __m128i  rnding   = _mm_set1_epi32(1 << (bit - 1));
     const __m128i  zero     = _mm_setzero_si128();
 
-    __m128i u[16], v[16], x, y;
+    __m128i u[16], v[16];
     int32_t col;
 
     for (col = 0; col < size; ++col) {
@@ -11348,11 +11348,11 @@ static void fadst16x16_N4_sse4_1(const __m128i* in, __m128i* out, int8_t bit, co
         v[0] = u[0];
         v[1] = u[1];
 
-        x    = _mm_mullo_epi32(u[2], cospi32);
-        y    = _mm_mullo_epi32(u[3], cospi32);
-        v[2] = _mm_add_epi32(x, y);
-        v[2] = _mm_add_epi32(v[2], rnding);
-        v[2] = _mm_srai_epi32(v[2], bit);
+        __m128i x = _mm_mullo_epi32(u[2], cospi32);
+        __m128i y = _mm_mullo_epi32(u[3], cospi32);
+        v[2]      = _mm_add_epi32(x, y);
+        v[2]      = _mm_add_epi32(v[2], rnding);
+        v[2]      = _mm_srai_epi32(v[2], bit);
 
         v[3] = _mm_sub_epi32(x, y);
         v[3] = _mm_add_epi32(v[3], rnding);

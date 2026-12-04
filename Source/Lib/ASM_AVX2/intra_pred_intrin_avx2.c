@@ -695,7 +695,7 @@ static AOM_FORCE_INLINE void dr_prediction_z1_32xn_internal_avx2(int32_t N, __m2
 
     x = dx;
     for (int32_t r = 0; r < N; r++) {
-        __m256i b, res, res16[2];
+        __m256i res16[2];
 
         int32_t base          = x >> frac_bits;
         int32_t base_max_diff = (max_base_x - base);
@@ -723,11 +723,11 @@ static AOM_FORCE_INLINE void dr_prediction_z1_32xn_internal_avx2(int32_t N, __m2
                 __m256i diff = _mm256_sub_epi16(a1, a0); // a[x+1] - a[x]
                 __m256i a32  = _mm256_slli_epi16(a0, 5); // a[x] * 32
                 a32          = _mm256_add_epi16(a32, a16); // a[x] * 32 + 16
-                b            = _mm256_mullo_epi16(diff, shift);
+                __m256i b    = _mm256_mullo_epi16(diff, shift);
 
-                res       = _mm256_add_epi16(a32, b);
-                res       = _mm256_srli_epi16(res, 5);
-                res16[jj] = _mm256_packus_epi16(
+                __m256i res = _mm256_add_epi16(a32, b);
+                res         = _mm256_srli_epi16(res, 5);
+                res16[jj]   = _mm256_packus_epi16(
                     res, _mm256_castsi128_si256(_mm256_extracti128_si256(res, 1))); // 16 8bit values
             }
         }
@@ -1139,7 +1139,7 @@ static AOM_FORCE_INLINE void highbd_dr_prediction_z1_32xn_internal_avx2(int32_t 
 
     x = dx;
     for (int32_t r = 0; r < N; r++) {
-        __m256i b, res[2], res1;
+        __m256i res[2], res1;
 
         int32_t base = x >> frac_bits;
         if (base >= max_base_x) {
@@ -1163,7 +1163,7 @@ static AOM_FORCE_INLINE void highbd_dr_prediction_z1_32xn_internal_avx2(int32_t 
                 __m256i diff = _mm256_sub_epi32(a1, a0); // a[x+1] - a[x]
                 __m256i a32  = _mm256_slli_epi32(a0, 5); // a[x] * 32
                 a32          = _mm256_add_epi32(a32, a16); // a[x] * 32 + 16
-                b            = _mm256_mullo_epi32(diff, shift);
+                __m256i b    = _mm256_mullo_epi32(diff, shift);
 
                 res[0] = _mm256_add_epi32(a32, b);
                 res[0] = _mm256_srli_epi32(res[0], 5);
@@ -1250,7 +1250,7 @@ static void highbd_dr_prediction_z1_64xn_avx2(int32_t N, uint16_t* dst, ptrdiff_
 
     x = dx;
     for (int32_t r = 0; r < N; r++, dst += stride) {
-        __m256i b, res[2], res1;
+        __m256i res[2];
 
         int32_t base = x >> frac_bits;
         if (base >= max_base_x) {
@@ -1279,7 +1279,7 @@ static void highbd_dr_prediction_z1_64xn_avx2(int32_t N, uint16_t* dst, ptrdiff_
                 __m256i diff = _mm256_sub_epi32(a1, a0); // a[x+1] - a[x]
                 __m256i a32  = _mm256_slli_epi32(a0, 5); // a[x] * 32
                 a32          = _mm256_add_epi32(a32, a16); // a[x] * 32 + 16
-                b            = _mm256_mullo_epi32(diff, shift);
+                __m256i b    = _mm256_mullo_epi32(diff, shift);
 
                 res[0] = _mm256_add_epi32(a32, b);
                 res[0] = _mm256_srli_epi32(res[0], 5);
@@ -1301,7 +1301,7 @@ static void highbd_dr_prediction_z1_64xn_avx2(int32_t N, uint16_t* dst, ptrdiff_
                 } else {
                     res[1] = a_mbase_x;
                 }
-                res1                = _mm256_inserti128_si256(res[0], _mm256_castsi256_si128(res[1]),
+                __m256i res1        = _mm256_inserti128_si256(res[0], _mm256_castsi256_si128(res[1]),
                                                               1); // 16 16bit values
                 __m256i base_inc256 = _mm256_setr_epi16(base + j,
                                                         base + j + 1,
@@ -3540,13 +3540,13 @@ static void highbd_dr_prediction_z3_16x8_avx2(uint16_t* dst, ptrdiff_t stride, c
 
 static void highbd_dr_prediction_z3_4x16_avx2(uint16_t* dst, ptrdiff_t stride, const uint16_t* left,
                                               int32_t upsample_left, int32_t dy) {
-    __m256i dstvec[4], d[4], d1;
+    __m256i dstvec[4], d[4];
 
     highbd_dr_prediction_z1_16xn_internal_avx2(4, dstvec, left, upsample_left, dy);
     highbd_transpose4x16_avx2(dstvec, d);
     for (int32_t i = 0; i < 4; i++) {
         _mm_storel_epi64((__m128i*)(dst + i * stride), _mm256_castsi256_si128(d[i]));
-        d1 = _mm256_srli_si256(d[i], 8);
+        __m256i d1 = _mm256_srli_si256(d[i], 8);
         _mm_storel_epi64((__m128i*)(dst + (i + 4) * stride), _mm256_castsi256_si128(d1));
         _mm_storel_epi64((__m128i*)(dst + (i + 8) * stride), _mm256_extracti128_si256(d[i], 1));
         _mm_storel_epi64((__m128i*)(dst + (i + 12) * stride), _mm256_extracti128_si256(d1, 1));

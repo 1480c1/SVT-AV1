@@ -1180,7 +1180,7 @@ static void idct16x16_sse4_1(__m128i* in, __m128i* out, int32_t bit) {
     const __m128i  cospim16 = _mm_set1_epi32(-cospi[16]);
     const __m128i  cospim48 = _mm_set1_epi32(-cospi[48]);
     const __m128i  rnding   = _mm_set1_epi32(1 << (bit - 1));
-    __m128i        u[16], v[16], x, y;
+    __m128i        u[16], v[16];
     int32_t        col;
 
     for (col = 0; col < 4; ++col) {
@@ -1241,11 +1241,11 @@ static void idct16x16_sse4_1(__m128i* in, __m128i* out, int32_t bit) {
         u[15] = _mm_add_epi32(v[14], v[15]);
 
         // stage 4
-        x    = _mm_mullo_epi32(u[0], cospi32);
-        y    = _mm_mullo_epi32(u[1], cospi32);
-        v[0] = _mm_add_epi32(x, y);
-        v[0] = _mm_add_epi32(v[0], rnding);
-        v[0] = _mm_srai_epi32(v[0], bit);
+        __m128i x = _mm_mullo_epi32(u[0], cospi32);
+        __m128i y = _mm_mullo_epi32(u[1], cospi32);
+        v[0]      = _mm_add_epi32(x, y);
+        v[0]      = _mm_add_epi32(v[0], rnding);
+        v[0]      = _mm_srai_epi32(v[0], bit);
 
         v[1] = _mm_sub_epi32(x, y);
         v[1] = _mm_add_epi32(v[1], rnding);
@@ -1377,7 +1377,7 @@ static void iadst16x16_sse4_1(__m128i* in, __m128i* out, int32_t bit) {
     const __m128i  cospim48 = _mm_set1_epi32(-cospi[48]);
     const __m128i  cospi32  = _mm_set1_epi32(cospi[32]);
     const __m128i  rnding   = _mm_set1_epi32(1 << (bit - 1));
-    __m128i        u[16], v[16], x, y;
+    __m128i        u[16], v[16];
     const int32_t  col_num = 4;
     int32_t        col;
 
@@ -1386,11 +1386,11 @@ static void iadst16x16_sse4_1(__m128i* in, __m128i* out, int32_t bit) {
         // stage 0
         // stage 1
         // stage 2
-        v[0] = _mm_mullo_epi32(in[15 * col_num + col], cospi2);
-        x    = _mm_mullo_epi32(in[0 * col_num + col], cospi62);
-        v[0] = _mm_add_epi32(v[0], x);
-        v[0] = _mm_add_epi32(v[0], rnding);
-        v[0] = _mm_srai_epi32(v[0], bit);
+        v[0]      = _mm_mullo_epi32(in[15 * col_num + col], cospi2);
+        __m128i x = _mm_mullo_epi32(in[0 * col_num + col], cospi62);
+        v[0]      = _mm_add_epi32(v[0], x);
+        v[0]      = _mm_add_epi32(v[0], rnding);
+        v[0]      = _mm_srai_epi32(v[0], bit);
 
         v[1] = _mm_mullo_epi32(in[15 * col_num + col], cospi62);
         x    = _mm_mullo_epi32(in[0 * col_num + col], cospi2);
@@ -1657,10 +1657,10 @@ static void iadst16x16_sse4_1(__m128i* in, __m128i* out, int32_t bit) {
         v[0] = u[0];
         v[1] = u[1];
 
-        y    = _mm_mullo_epi32(u[2], cospi32);
-        x    = _mm_mullo_epi32(u[3], cospi32);
-        v[2] = _mm_add_epi32(y, x);
-        v[2] = _mm_add_epi32(v[2], rnding);
+        __m128i y = _mm_mullo_epi32(u[2], cospi32);
+        x         = _mm_mullo_epi32(u[3], cospi32);
+        v[2]      = _mm_add_epi32(y, x);
+        v[2]      = _mm_add_epi32(v[2], rnding);
         v[2] = _mm_srai_epi32(v[2], bit);
 
         v[3] = _mm_sub_epi32(y, x);
@@ -3178,7 +3178,7 @@ static void idct16x16_low8_sse4_1(__m128i* in, __m128i* out, int32_t bit, int32_
     const int32_t  log_range = AOMMAX(16, bd + (do_cols ? 6 : 8));
     const __m128i  clamp_lo  = _mm_set1_epi32(-(1 << (log_range - 1)));
     const __m128i  clamp_hi  = _mm_set1_epi32((1 << (log_range - 1)) - 1);
-    __m128i        u[16], x, y;
+    __m128i        u[16];
 
     {
         // stage 0
@@ -3217,10 +3217,10 @@ static void idct16x16_low8_sse4_1(__m128i* in, __m128i* out, int32_t bit, int32_
         addsub_sse4_1(u[15], u[14], &u[15], &u[14], &clamp_lo, &clamp_hi);
 
         // stage 4
-        x    = _mm_mullo_epi32(u[0], cospi32);
-        u[0] = _mm_add_epi32(x, rnding);
-        u[0] = _mm_srai_epi32(u[0], bit);
-        u[1] = u[0];
+        __m128i x = _mm_mullo_epi32(u[0], cospi32);
+        u[0]      = _mm_add_epi32(x, rnding);
+        u[0]      = _mm_srai_epi32(u[0], bit);
+        u[1]      = u[0];
 
         u[3] = half_btf_0_sse4_1(&cospi16, &u[2], &rnding, bit);
         u[2] = half_btf_0_sse4_1(&cospi48, &u[2], &rnding, bit);
@@ -3228,12 +3228,12 @@ static void idct16x16_low8_sse4_1(__m128i* in, __m128i* out, int32_t bit, int32_
         addsub_sse4_1(u[4], u[5], &u[4], &u[5], &clamp_lo, &clamp_hi);
         addsub_sse4_1(u[7], u[6], &u[7], &u[6], &clamp_lo, &clamp_hi);
 
-        x     = half_btf_sse4_1(&cospim16, &u[9], &cospi48, &u[14], &rnding, bit);
-        u[14] = half_btf_sse4_1(&cospi48, &u[9], &cospi16, &u[14], &rnding, bit);
-        u[9]  = x;
-        y     = half_btf_sse4_1(&cospim48, &u[10], &cospim16, &u[13], &rnding, bit);
-        u[13] = half_btf_sse4_1(&cospim16, &u[10], &cospi48, &u[13], &rnding, bit);
-        u[10] = y;
+        x         = half_btf_sse4_1(&cospim16, &u[9], &cospi48, &u[14], &rnding, bit);
+        u[14]     = half_btf_sse4_1(&cospi48, &u[9], &cospi16, &u[14], &rnding, bit);
+        u[9]      = x;
+        __m128i y = half_btf_sse4_1(&cospim48, &u[10], &cospim16, &u[13], &rnding, bit);
+        u[13]     = half_btf_sse4_1(&cospim16, &u[10], &cospi48, &u[13], &rnding, bit);
+        u[10]     = y;
 
         // stage 5
         addsub_sse4_1(u[0], u[3], &u[0], &u[3], &clamp_lo, &clamp_hi);
@@ -3329,7 +3329,7 @@ static void idct16x16_new_sse4_1(__m128i* in, __m128i* out, int32_t bit, int32_t
     const int32_t  log_range = AOMMAX(16, bd + (do_cols ? 6 : 8));
     const __m128i  clamp_lo  = _mm_set1_epi32(-(1 << (log_range - 1)));
     const __m128i  clamp_hi  = _mm_set1_epi32((1 << (log_range - 1)) - 1);
-    __m128i        u[16], v[16], x, y;
+    __m128i        u[16], v[16];
 
     {
         // stage 0
@@ -3385,11 +3385,11 @@ static void idct16x16_new_sse4_1(__m128i* in, __m128i* out, int32_t bit, int32_t
         addsub_sse4_1(v[15], v[14], &u[15], &u[14], &clamp_lo, &clamp_hi);
 
         // stage 4
-        x    = _mm_mullo_epi32(u[0], cospi32);
-        y    = _mm_mullo_epi32(u[1], cospi32);
-        v[0] = _mm_add_epi32(x, y);
-        v[0] = _mm_add_epi32(v[0], rnding);
-        v[0] = _mm_srai_epi32(v[0], bit);
+        __m128i x = _mm_mullo_epi32(u[0], cospi32);
+        __m128i y = _mm_mullo_epi32(u[1], cospi32);
+        v[0]      = _mm_add_epi32(x, y);
+        v[0]      = _mm_add_epi32(v[0], rnding);
+        v[0]      = _mm_srai_epi32(v[0], bit);
 
         v[1] = _mm_sub_epi32(x, y);
         v[1] = _mm_add_epi32(v[1], rnding);
@@ -3513,18 +3513,18 @@ static void iadst16x16_new_sse4_1(__m128i* in, __m128i* out, int32_t bit, int32_
     const int32_t  log_range = AOMMAX(16, bd + (do_cols ? 6 : 8));
     const __m128i  clamp_lo  = _mm_set1_epi32(-(1 << (log_range - 1)));
     const __m128i  clamp_hi  = _mm_set1_epi32((1 << (log_range - 1)) - 1);
-    __m128i        u[16], v[16], x, y;
+    __m128i        u[16], v[16];
 
     // Calculate the column 0, 1, 2, 3
     {
         // stage 0
         // stage 1
         // stage 2
-        v[0] = _mm_mullo_epi32(in[15], cospi2);
-        x    = _mm_mullo_epi32(in[0], cospi62);
-        v[0] = _mm_add_epi32(v[0], x);
-        v[0] = _mm_add_epi32(v[0], rnding);
-        v[0] = _mm_srai_epi32(v[0], bit);
+        v[0]      = _mm_mullo_epi32(in[15], cospi2);
+        __m128i x = _mm_mullo_epi32(in[0], cospi62);
+        v[0]      = _mm_add_epi32(v[0], x);
+        v[0]      = _mm_add_epi32(v[0], rnding);
+        v[0]      = _mm_srai_epi32(v[0], bit);
 
         v[1] = _mm_mullo_epi32(in[15], cospi62);
         x    = _mm_mullo_epi32(in[0], cospi2);
@@ -3767,10 +3767,10 @@ static void iadst16x16_new_sse4_1(__m128i* in, __m128i* out, int32_t bit, int32_
         v[0] = u[0];
         v[1] = u[1];
 
-        y    = _mm_mullo_epi32(u[2], cospi32);
-        x    = _mm_mullo_epi32(u[3], cospi32);
-        v[2] = _mm_add_epi32(y, x);
-        v[2] = _mm_add_epi32(v[2], rnding);
+        __m128i y = _mm_mullo_epi32(u[2], cospi32);
+        x         = _mm_mullo_epi32(u[3], cospi32);
+        v[2]      = _mm_add_epi32(y, x);
+        v[2]      = _mm_add_epi32(v[2], rnding);
         v[2] = _mm_srai_epi32(v[2], bit);
 
         v[3] = _mm_sub_epi32(y, x);
@@ -3863,16 +3863,16 @@ static void iadst16x16_low1_sse4_1(__m128i* in, __m128i* out, int32_t bit, int32
     const __m128i  cospi32 = _mm_set1_epi32(cospi[32]);
     const __m128i  rnding  = _mm_set1_epi32(1 << (bit - 1));
     const __m128i  zero    = _mm_setzero_si128();
-    __m128i        v[16], x, y, temp1, temp2;
+    __m128i        v[16];
 
     // Calculate the column 0, 1, 2, 3
     {
         // stage 0
         // stage 1
         // stage 2
-        x    = _mm_mullo_epi32(in[0], cospi62);
-        v[0] = _mm_add_epi32(x, rnding);
-        v[0] = _mm_srai_epi32(v[0], bit);
+        __m128i x = _mm_mullo_epi32(in[0], cospi62);
+        v[0]      = _mm_add_epi32(x, rnding);
+        v[0]      = _mm_srai_epi32(v[0], bit);
 
         x    = _mm_mullo_epi32(in[0], cospi2);
         v[1] = _mm_sub_epi32(zero, x);
@@ -3884,16 +3884,16 @@ static void iadst16x16_low1_sse4_1(__m128i* in, __m128i* out, int32_t bit, int32
         v[9] = v[1];
 
         // stage 4
-        temp1 = _mm_mullo_epi32(v[8], cospi8);
-        x     = _mm_mullo_epi32(v[9], cospi56);
-        temp1 = _mm_add_epi32(temp1, x);
-        temp1 = _mm_add_epi32(temp1, rnding);
-        temp1 = _mm_srai_epi32(temp1, bit);
+        __m128i temp1 = _mm_mullo_epi32(v[8], cospi8);
+        x             = _mm_mullo_epi32(v[9], cospi56);
+        temp1         = _mm_add_epi32(temp1, x);
+        temp1         = _mm_add_epi32(temp1, rnding);
+        temp1         = _mm_srai_epi32(temp1, bit);
 
-        temp2 = _mm_mullo_epi32(v[8], cospi56);
-        x     = _mm_mullo_epi32(v[9], cospi8);
-        temp2 = _mm_sub_epi32(temp2, x);
-        temp2 = _mm_add_epi32(temp2, rnding);
+        __m128i temp2 = _mm_mullo_epi32(v[8], cospi56);
+        x             = _mm_mullo_epi32(v[9], cospi8);
+        temp2         = _mm_sub_epi32(temp2, x);
+        temp2         = _mm_add_epi32(temp2, rnding);
         temp2 = _mm_srai_epi32(temp2, bit);
         v[8]  = temp1;
         v[9]  = temp2;
@@ -3944,10 +3944,10 @@ static void iadst16x16_low1_sse4_1(__m128i* in, __m128i* out, int32_t bit, int32
         v[15] = v[13];
 
         // stage 8
-        y    = _mm_mullo_epi32(v[2], cospi32);
-        x    = _mm_mullo_epi32(v[3], cospi32);
-        v[2] = _mm_add_epi32(y, x);
-        v[2] = _mm_add_epi32(v[2], rnding);
+        __m128i y = _mm_mullo_epi32(v[2], cospi32);
+        x         = _mm_mullo_epi32(v[3], cospi32);
+        v[2]      = _mm_add_epi32(y, x);
+        v[2]      = _mm_add_epi32(v[2], rnding);
         v[2] = _mm_srai_epi32(v[2], bit);
 
         v[3] = _mm_sub_epi32(y, x);
@@ -4052,7 +4052,7 @@ static void iadst16x16_low8_sse4_1(__m128i* in, __m128i* out, int32_t bit, int32
     const int32_t  log_range = AOMMAX(16, bd + (do_cols ? 6 : 8));
     const __m128i  clamp_lo  = _mm_set1_epi32(-(1 << (log_range - 1)));
     const __m128i  clamp_hi  = _mm_set1_epi32((1 << (log_range - 1)) - 1);
-    __m128i        u[16], x, y;
+    __m128i        u[16];
 
     // Calculate the column 0, 1, 2, 3
     {
@@ -4060,7 +4060,7 @@ static void iadst16x16_low8_sse4_1(__m128i* in, __m128i* out, int32_t bit, int32
         // stage 1
         // stage 2
         __m128i zero = _mm_setzero_si128();
-        x            = _mm_mullo_epi32(in[0], cospi62);
+        __m128i x    = _mm_mullo_epi32(in[0], cospi62);
         u[0]         = _mm_add_epi32(x, rnding);
         u[0]         = _mm_srai_epi32(u[0], bit);
 
@@ -4139,10 +4139,10 @@ static void iadst16x16_low8_sse4_1(__m128i* in, __m128i* out, int32_t bit, int32
         addsub_sse4_1(u[7], u[15], &u[7], &u[15], &clamp_lo, &clamp_hi);
 
         // stage 4
-        y    = _mm_mullo_epi32(u[8], cospi56);
-        x    = _mm_mullo_epi32(u[9], cospi56);
-        u[8] = _mm_mullo_epi32(u[8], cospi8);
-        u[8] = _mm_add_epi32(u[8], x);
+        __m128i y = _mm_mullo_epi32(u[8], cospi56);
+        x         = _mm_mullo_epi32(u[9], cospi56);
+        u[8]      = _mm_mullo_epi32(u[8], cospi8);
+        u[8]      = _mm_add_epi32(u[8], x);
         u[8] = _mm_add_epi32(u[8], rnding);
         u[8] = _mm_srai_epi32(u[8], bit);
 

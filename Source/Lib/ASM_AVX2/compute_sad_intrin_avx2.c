@@ -375,9 +375,9 @@ static void sad_loop_kernel_generalized_avx2(
                     y_best  = i;
                 } else {
                     __m256i ss12, ss13;
-                    ss0 = _mm256_unpacklo_epi16(ss3, _mm256_setzero_si256());
-                    ss3 = _mm256_unpackhi_epi16(ss3, _mm256_setzero_si256());
-                    ss1 = _mm256_unpacklo_epi16(ss4, _mm256_setzero_si256());
+                    ss0         = _mm256_unpacklo_epi16(ss3, _mm256_setzero_si256());
+                    ss3         = _mm256_unpackhi_epi16(ss3, _mm256_setzero_si256());
+                    ss1         = _mm256_unpacklo_epi16(ss4, _mm256_setzero_si256());
                     ss4         = _mm256_unpackhi_epi16(ss4, _mm256_setzero_si256());
                     ss2         = _mm256_unpacklo_epi16(ss5, _mm256_setzero_si256());
                     ss5         = _mm256_unpackhi_epi16(ss5, _mm256_setzero_si256());

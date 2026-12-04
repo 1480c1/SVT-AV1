@@ -167,7 +167,7 @@ static void fadst16x16_avx512(const __m512i* in, __m512i* out, const int8_t bit,
     const __m512i  rnding   = _mm512_set1_epi32(1 << (bit - 1));
     const __m512i  zeroes   = _mm512_setzero_si512();
 
-    __m512i u[16], v[16], x, y;
+    __m512i u[16], v[16];
     int32_t col;
 
     for (col = 0; col < col_num; ++col) {
@@ -182,11 +182,11 @@ static void fadst16x16_avx512(const __m512i* in, __m512i* out, const int8_t bit,
         u[14] = _mm512_sub_epi32(zeroes, in[5 * col_num + col]);
 
         // stage 2
-        x    = _mm512_mullo_epi32(u[2], cospi32);
-        y    = _mm512_mullo_epi32(in[8 * col_num + col], cospi32);
-        v[2] = _mm512_add_epi32(x, y);
-        v[2] = _mm512_add_epi32(v[2], rnding);
-        v[2] = _mm512_srai_epi32(v[2], (uint8_t)bit);
+        __m512i x = _mm512_mullo_epi32(u[2], cospi32);
+        __m512i y = _mm512_mullo_epi32(in[8 * col_num + col], cospi32);
+        v[2]      = _mm512_add_epi32(x, y);
+        v[2]      = _mm512_add_epi32(v[2], rnding);
+        v[2]      = _mm512_srai_epi32(v[2], (uint8_t)bit);
 
         v[3] = _mm512_sub_epi32(x, y);
         v[3] = _mm512_add_epi32(v[3], rnding);
@@ -337,7 +337,7 @@ static void fdct16x16_avx512(const __m512i* in, __m512i* out, const int8_t bit, 
     const __m512i  cospi12  = _mm512_set1_epi32(cospi[12]);
     const __m512i  cospi52  = _mm512_set1_epi32(cospi[52]);
     const __m512i  rnding   = _mm512_set1_epi32(1 << (bit - 1));
-    __m512i        u[16], v[16], x;
+    __m512i        u[16], v[16];
     int32_t        col;
 
     for (col = 0; col < col_num; ++col) {
@@ -370,11 +370,11 @@ static void fdct16x16_avx512(const __m512i* in, __m512i* out, const int8_t bit, 
         v[3] = _mm512_add_epi32(u[3], u[4]);
         v[4] = _mm512_sub_epi32(u[3], u[4]);
 
-        v[10] = _mm512_mullo_epi32(u[10], cospim32);
-        x     = _mm512_mullo_epi32(u[13], cospi32);
-        v[10] = _mm512_add_epi32(v[10], x);
-        v[10] = _mm512_add_epi32(v[10], rnding);
-        v[10] = _mm512_srai_epi32(v[10], (uint8_t)bit);
+        v[10]     = _mm512_mullo_epi32(u[10], cospim32);
+        __m512i x = _mm512_mullo_epi32(u[13], cospi32);
+        v[10]     = _mm512_add_epi32(v[10], x);
+        v[10]     = _mm512_add_epi32(v[10], rnding);
+        v[10]     = _mm512_srai_epi32(v[10], (uint8_t)bit);
 
         v[13] = _mm512_mullo_epi32(u[10], cospi32);
         x     = _mm512_mullo_epi32(u[13], cospim32);
