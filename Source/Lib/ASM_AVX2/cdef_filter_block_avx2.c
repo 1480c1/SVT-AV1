@@ -325,19 +325,19 @@ static void svt_av1_cdef_filter_block_4xn_8_native_avx2(uint8_t* dst, int32_t ds
             accum_taps(&sa, &sb, pri_t1, dsum);
         }
         if (sec_strength) {
-            t8   = ((sub == 1) ? LOAD8_S(base, s1o1, 1) : (sub == 2) ? LOAD8_S(base, s1o1, 2) : LOAD8_S(base, s1o1, 4));
-            mn8  = _mm256_min_epu8(mn8, t8);
-            mx8  = _mm256_max_epu8(mx8, t8);
-            d0   = constrain8x32_avx2(t8, row8, secthr, secdamp, secmask);
-            t8   = ((sub == 1)       ? LOAD8_S(base, -s1o1, 1)
-                        : (sub == 2) ? LOAD8_S(base, -s1o1, 2)
-                                     : LOAD8_S(base, -s1o1, 4));
-            mn8  = _mm256_min_epu8(mn8, t8);
-            mx8  = _mm256_max_epu8(mx8, t8);
-            d1   = constrain8x32_avx2(t8, row8, secthr, secdamp, secmask);
-            t8   = ((sub == 1) ? LOAD8_S(base, s2o1, 1) : (sub == 2) ? LOAD8_S(base, s2o1, 2) : LOAD8_S(base, s2o1, 4));
-            mn8  = _mm256_min_epu8(mn8, t8);
-            mx8  = _mm256_max_epu8(mx8, t8);
+            t8  = ((sub == 1) ? LOAD8_S(base, s1o1, 1) : (sub == 2) ? LOAD8_S(base, s1o1, 2) : LOAD8_S(base, s1o1, 4));
+            mn8 = _mm256_min_epu8(mn8, t8);
+            mx8 = _mm256_max_epu8(mx8, t8);
+            d0  = constrain8x32_avx2(t8, row8, secthr, secdamp, secmask);
+            t8  = ((sub == 1)       ? LOAD8_S(base, -s1o1, 1)
+                       : (sub == 2) ? LOAD8_S(base, -s1o1, 2)
+                                    : LOAD8_S(base, -s1o1, 4));
+            mn8 = _mm256_min_epu8(mn8, t8);
+            mx8 = _mm256_max_epu8(mx8, t8);
+            d1  = constrain8x32_avx2(t8, row8, secthr, secdamp, secmask);
+            t8  = ((sub == 1) ? LOAD8_S(base, s2o1, 1) : (sub == 2) ? LOAD8_S(base, s2o1, 2) : LOAD8_S(base, s2o1, 4));
+            mn8 = _mm256_min_epu8(mn8, t8);
+            mx8 = _mm256_max_epu8(mx8, t8);
             __m256i d2 = constrain8x32_avx2(t8, row8, secthr, secdamp, secmask);
             t8         = ((sub == 1)       ? LOAD8_S(base, -s2o1, 1)
                               : (sub == 2) ? LOAD8_S(base, -s2o1, 2)
@@ -416,19 +416,19 @@ static void svt_av1_cdef_filter_block_4xn_8_native_avx2(uint8_t* dst, int32_t ds
             accum_taps(&suma, &sumb, pri_t1, csum);
         }
         if (sec_strength) {
-            tap  = ((sub == 1) ? LOAD4_S(base, s1o1, 1) : (sub == 2) ? LOAD4_S(base, s1o1, 2) : LOAD4_S(base, s1o1, 4));
-            mn   = _mm256_min_epu8(mn, tap);
-            mx   = _mm256_max_epu8(mx, tap);
-            c0   = constrain8x32_avx2(tap, row, secthr, secdamp, secmask);
-            tap  = ((sub == 1)       ? LOAD4_S(base, -s1o1, 1)
-                        : (sub == 2) ? LOAD4_S(base, -s1o1, 2)
-                                     : LOAD4_S(base, -s1o1, 4));
-            mn   = _mm256_min_epu8(mn, tap);
-            mx   = _mm256_max_epu8(mx, tap);
-            c1   = constrain8x32_avx2(tap, row, secthr, secdamp, secmask);
-            tap  = ((sub == 1) ? LOAD4_S(base, s2o1, 1) : (sub == 2) ? LOAD4_S(base, s2o1, 2) : LOAD4_S(base, s2o1, 4));
-            mn   = _mm256_min_epu8(mn, tap);
-            mx   = _mm256_max_epu8(mx, tap);
+            tap = ((sub == 1) ? LOAD4_S(base, s1o1, 1) : (sub == 2) ? LOAD4_S(base, s1o1, 2) : LOAD4_S(base, s1o1, 4));
+            mn  = _mm256_min_epu8(mn, tap);
+            mx  = _mm256_max_epu8(mx, tap);
+            c0  = constrain8x32_avx2(tap, row, secthr, secdamp, secmask);
+            tap = ((sub == 1)       ? LOAD4_S(base, -s1o1, 1)
+                       : (sub == 2) ? LOAD4_S(base, -s1o1, 2)
+                                    : LOAD4_S(base, -s1o1, 4));
+            mn  = _mm256_min_epu8(mn, tap);
+            mx  = _mm256_max_epu8(mx, tap);
+            c1  = constrain8x32_avx2(tap, row, secthr, secdamp, secmask);
+            tap = ((sub == 1) ? LOAD4_S(base, s2o1, 1) : (sub == 2) ? LOAD4_S(base, s2o1, 2) : LOAD4_S(base, s2o1, 4));
+            mn  = _mm256_min_epu8(mn, tap);
+            mx  = _mm256_max_epu8(mx, tap);
             __m256i c2 = constrain8x32_avx2(tap, row, secthr, secdamp, secmask);
             tap        = ((sub == 1)       ? LOAD4_S(base, -s2o1, 1)
                               : (sub == 2) ? LOAD4_S(base, -s2o1, 2)
@@ -505,11 +505,11 @@ static void svt_av1_cdef_filter_block_4xn_8_native_avx2(uint8_t* dst, int32_t ds
             accum_taps(&suma, &sumb, pri_t1, csum);
         }
         if (sec_strength) {
-            tap  = LOAD2(base, s1o1);
-            mn   = _mm256_min_epu8(mn, tap);
-            mx   = _mm256_max_epu8(mx, tap);
-            c0   = constrain8x32_avx2(tap, row, secthr, secdamp, secmask);
-            tap  = LOAD2(base, -s1o1);
+            tap        = LOAD2(base, s1o1);
+            mn         = _mm256_min_epu8(mn, tap);
+            mx         = _mm256_max_epu8(mx, tap);
+            c0         = constrain8x32_avx2(tap, row, secthr, secdamp, secmask);
+            tap        = LOAD2(base, -s1o1);
             mn         = _mm256_min_epu8(mn, tap);
             mx         = _mm256_max_epu8(mx, tap);
             c1         = constrain8x32_avx2(tap, row, secthr, secdamp, secmask);
