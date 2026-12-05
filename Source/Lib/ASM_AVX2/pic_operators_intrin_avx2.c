@@ -929,16 +929,17 @@ uint64_t svt_spatial_full_distortion_kernel_avx2(uint8_t* input, uint32_t input_
 uint64_t svt_full_distortion_kernel16_bits_avx2(uint8_t* input, uint32_t input_offset, uint32_t input_stride,
                                                 uint8_t* recon, int32_t recon_offset, uint32_t recon_stride,
                                                 uint32_t area_width, uint32_t area_height) {
-    const uint32_t leftover = area_width & 15;
-    __m256i        sum32    = _mm256_setzero_si256();
-    __m256i        sum64    = _mm256_setzero_si256();
-    __m256i        in, re;
+    const uint32_t leftover    = area_width & 15;
+    __m256i        sum32       = _mm256_setzero_si256();
+    __m256i        sum64       = _mm256_setzero_si256();
     uint16_t*      input_16bit = (uint16_t*)input;
     uint16_t*      recon_16bit = (uint16_t*)recon;
     input_16bit += input_offset;
     recon_16bit += recon_offset;
 
     if (leftover) {
+        __m256i         in;
+        __m256i         re;
         const uint16_t* inp = input_16bit + area_width - leftover;
         const uint16_t* rec = recon_16bit + area_width - leftover;
         uint32_t        h   = area_height;
@@ -1017,7 +1018,7 @@ uint64_t svt_full_distortion_kernel16_bits_avx2(uint8_t* input, uint32_t input_o
 
 void svt_convert_8bit_to_16bit_avx2(uint8_t* src, uint32_t src_stride, uint16_t* dst, uint32_t dst_stride,
                                     uint32_t width, uint32_t height) {
-    __m128i tmp128, tmp128_2;
+    __m128i tmp128;
     __m256i tmp1, tmp2, tmp3, tmp4, tmp5, tmp6;
 
     uint8_t*  _src = src;
@@ -1041,8 +1042,8 @@ void svt_convert_8bit_to_16bit_avx2(uint8_t* src, uint32_t src_stride, uint16_t*
         break;
     case 8:
         for (uint32_t j = 0; j < height; j++) {
-            tmp128   = _mm_loadl_epi64((__m128i*)_src);
-            tmp128_2 = _mm_cvtepu8_epi16(tmp128);
+            tmp128           = _mm_loadl_epi64((__m128i*)_src);
+            __m128i tmp128_2 = _mm_cvtepu8_epi16(tmp128);
             _mm_storeu_si128((__m128i*)_dst, tmp128_2);
             _src += src_stride;
             _dst += dst_stride;
