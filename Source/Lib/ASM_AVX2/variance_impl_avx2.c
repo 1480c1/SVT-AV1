@@ -438,8 +438,8 @@ unsigned int svt_aom_sub_pixel_variance16xh_avx2(const uint8_t* src, int src_str
             }
             // x_offset = 0 and y_offset = 4
         } else if (y_offset == 4) {
-            __m256i src_next_reg;
             for (i = 0; i < height; i += 2) {
+                __m256i src_next_reg;
                 LOAD_SRC_DST_INSERT(src_stride, dst_stride)
                 AVG_NEXT_SRC_INSERT(src_reg, src_stride)
                 // expend each byte to 2 bytes
@@ -466,8 +466,8 @@ unsigned int svt_aom_sub_pixel_variance16xh_avx2(const uint8_t* src, int src_str
         // x_offset = 4  and y_offset = 0
     } else if (x_offset == 4) {
         if (y_offset == 0) {
-            __m256i src_next_reg;
             for (i = 0; i < height; i += 2) {
+                __m256i src_next_reg;
                 LOAD_SRC_NEXT_BYTE_INSERT
                 LOAD_DST_INSERT
                 /* average between current and next stride source */

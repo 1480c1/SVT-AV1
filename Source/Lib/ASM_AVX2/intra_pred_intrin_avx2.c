@@ -1426,8 +1426,8 @@ static void dr_prediction_z2_nx4_avx2(int32_t N, uint8_t* dst, ptrdiff_t stride,
             a1_x = _mm_cvtepu8_epi16(a1_x128);
         }
         // y calc
-        __m128i shifty;
         if (base_x < min_base_x) {
+            __m128i shifty;
             DECLARE_ALIGNED(32, int16_t, base_y_c[8]);
             __m128i y_c128, base_y_c128, mask128, c1234_;
             c1234_      = _mm_srli_si128(c1234, 2);
@@ -1542,8 +1542,8 @@ static void dr_prediction_z2_nx8_avx2(int32_t N, uint8_t* dst, ptrdiff_t stride,
         }
 
         // y calc
-        __m128i shifty;
         if (base_x < min_base_x) {
+            __m128i shifty;
             DECLARE_ALIGNED(32, int16_t, base_y_c[16]);
             __m128i y_c128, base_y_c128, mask128;
             r6          = _mm_set1_epi16(r << 6);
@@ -2811,8 +2811,8 @@ static void highbd_dr_prediction_z2_nx8_avx2(int32_t N, uint16_t* dst, ptrdiff_t
         }
 
         // y calc
-        __m128i shifty;
         if (base_x < min_base_x) {
+            __m128i shifty;
             DECLARE_ALIGNED(32, int16_t, base_y_c[8]);
             __m128i r6, c1234, dy128, y_c128, base_y_c128, mask128;
             r6          = _mm_set1_epi16(r << 6);
