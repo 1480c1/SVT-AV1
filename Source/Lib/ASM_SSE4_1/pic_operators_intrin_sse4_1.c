@@ -255,16 +255,14 @@ uint64_t svt_full_distortion_kernel16_bits_sse4_1(uint8_t* input, uint32_t input
 SIMD_INLINE void residual_kernel4_sse4_1(const uint8_t* input, const uint32_t input_stride, const uint8_t* pred,
                                          const uint32_t pred_stride, int16_t* residual, const uint32_t residual_stride,
                                          const uint32_t area_height) {
-    __m128i in, pr;
-
     const __m128i zero = _mm_setzero_si128();
     uint32_t      y    = area_height;
 
     do {
-        in = _mm_cvtsi32_si128(*(int32_t*)(input + 0 * input_stride));
-        in = _mm_insert_epi32(in, *(int32_t*)(input + 1 * input_stride), 1);
-        pr = _mm_cvtsi32_si128(*(int32_t*)(pred + 0 * pred_stride));
-        pr = _mm_insert_epi32(pr, *(int32_t*)(pred + 1 * pred_stride), 1);
+        __m128i in = _mm_cvtsi32_si128(*(int32_t*)(input + 0 * input_stride));
+        in         = _mm_insert_epi32(in, *(int32_t*)(input + 1 * input_stride), 1);
+        __m128i pr = _mm_cvtsi32_si128(*(int32_t*)(pred + 0 * pred_stride));
+        pr         = _mm_insert_epi32(pr, *(int32_t*)(pred + 1 * pred_stride), 1);
 
         const __m128i in_lo = _mm_unpacklo_epi8(in, zero);
         const __m128i pr_lo = _mm_unpacklo_epi8(pr, zero);
