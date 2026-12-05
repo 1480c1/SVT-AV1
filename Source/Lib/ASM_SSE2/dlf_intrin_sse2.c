@@ -1385,10 +1385,11 @@ static AOM_FORCE_INLINE void highbd_lpf_internal_14_sse2(__m128i* p, __m128i* q,
 
     // flat and wide flat calculations
     __m128i flat_pq[3];
-    __m128i flat2_p[6], flat2_q[6];
     __m128i flat2_pq[6];
 
     {
+        __m128i       flat2_p[6];
+        __m128i       flat2_q[6];
         __m128i       flat_p[3];
         __m128i       flat_q[3];
         const __m128i eight = _mm_set1_epi16(8);
