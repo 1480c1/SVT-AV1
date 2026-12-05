@@ -128,8 +128,7 @@ void svt_av1_cdef_filter_block_8xn_8_sse4_1(uint8_t* dst, int dstride, const uin
                                             int sec_strength, int dir, int pri_damping, int sec_damping,
                                             int coeff_shift, uint8_t height, uint8_t subsampling_factor) {
     int           i;
-    v256          sum, row, res, tap;
-    v256          max, min, large = v256_dup_16(CDEF_VERY_LARGE);
+    v256          min, large = v256_dup_16(CDEF_VERY_LARGE);
     const int32_t po1  = svt_aom_eb_cdef_directions[dir][0];
     const int32_t po2  = svt_aom_eb_cdef_directions[dir][1];
     const int32_t s1o1 = svt_aom_eb_cdef_directions[(dir + 2)][0];
@@ -147,13 +146,13 @@ void svt_av1_cdef_filter_block_8xn_8_sse4_1(uint8_t* dst, int dstride, const uin
         sec_damping = AOMMAX(0, sec_damping - get_msb(sec_strength));
     }
     for (i = 0; i < height; i += (2 * subsampling_factor)) {
-        sum = v256_zero();
-        row = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE)),
-                             _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE)));
+        v256 sum = v256_zero();
+        v256 row = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE)),
+                                  _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE)));
 
-        max = min = row;
+        v256 max = min = row;
         // Primary near taps
-        tap        = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE + po1)),
+        v256 tap   = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE + po1)),
                                     _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE + po1)));
         max        = v256_max_s16(max, v256_andn(tap, v256_cmpeq_16(tap, large)));
         min        = v256_min_s16(min, tap);
@@ -245,11 +244,11 @@ void svt_av1_cdef_filter_block_8xn_8_sse4_1(uint8_t* dst, int dstride, const uin
                                         v256_from_v128(_mm_unpackhi_epi8(p2, p0), _mm_unpacklo_epi8(p2, p0))));
 
         // res = row + ((sum - (sum < 0) + 8) >> 4)
-        sum = v256_add_16(sum, v256_cmplt_s16(sum, v256_zero()));
-        res = v256_add_16(sum, v256_dup_16(8));
-        res = v256_shr_n_s16(res, 4);
-        res = v256_add_16(row, res);
-        res = v256_min_s16(v256_max_s16(res, min), max);
+        sum      = v256_add_16(sum, v256_cmplt_s16(sum, v256_zero()));
+        v256 res = v256_add_16(sum, v256_dup_16(8));
+        res      = v256_shr_n_s16(res, 4);
+        res      = v256_add_16(row, res);
+        res      = v256_min_s16(v256_max_s16(res, min), max);
         res = v256_pack_s16_u8(res, res);
 
         p0 = res.val[0];
@@ -262,8 +261,8 @@ void svt_av1_cdef_filter_block_4xn_8_sse4_1(uint8_t* dst, int dstride, const uin
                                             int sec_strength, int dir, int pri_damping, int sec_damping,
                                             int coeff_shift, uint8_t height, uint8_t subsampling_factor) {
     __m128i       p0, p1;
-    v256          sum, row, tap, res;
-    v256          max, min, large = v256_dup_16(CDEF_VERY_LARGE);
+    v256          tap;
+    v256          min, large = v256_dup_16(CDEF_VERY_LARGE);
     const int32_t po1  = svt_aom_eb_cdef_directions[dir][0];
     const int32_t po2  = svt_aom_eb_cdef_directions[dir][1];
     const int32_t s1o1 = svt_aom_eb_cdef_directions[(dir + 2)][0];
@@ -282,12 +281,12 @@ void svt_av1_cdef_filter_block_4xn_8_sse4_1(uint8_t* dst, int dstride, const uin
     }
 
     for (uint32_t i = 0; i < height; i += (4 * subsampling_factor)) {
-        sum = v256_zero();
-        row = v256_from_v64(_mm_loadl_epi64((__m128i*)(in + i * CDEF_BSTRIDE)),
-                            _mm_loadl_epi64((__m128i*)(in + (i + (1 * subsampling_factor)) * CDEF_BSTRIDE)),
-                            _mm_loadl_epi64((__m128i*)(in + (i + (2 * subsampling_factor)) * CDEF_BSTRIDE)),
-                            _mm_loadl_epi64((__m128i*)(in + (i + (3 * subsampling_factor)) * CDEF_BSTRIDE)));
-        max = min = row;
+        v256 sum = v256_zero();
+        v256 row = v256_from_v64(_mm_loadl_epi64((__m128i*)(in + i * CDEF_BSTRIDE)),
+                                 _mm_loadl_epi64((__m128i*)(in + (i + (1 * subsampling_factor)) * CDEF_BSTRIDE)),
+                                 _mm_loadl_epi64((__m128i*)(in + (i + (2 * subsampling_factor)) * CDEF_BSTRIDE)),
+                                 _mm_loadl_epi64((__m128i*)(in + (i + (3 * subsampling_factor)) * CDEF_BSTRIDE)));
+        v256 max = min = row;
 
         if (pri_strength) {
             // Primary near taps
@@ -411,11 +410,11 @@ void svt_av1_cdef_filter_block_4xn_8_sse4_1(uint8_t* dst, int dstride, const uin
         }
 
         // res = row + ((sum - (sum < 0) + 8) >> 4)
-        sum = v256_add_16(sum, v256_cmplt_s16(sum, v256_zero()));
-        res = v256_add_16(sum, v256_dup_16(8));
-        res = v256_shr_n_s16(res, 4);
-        res = v256_add_16(row, res);
-        res = v256_min_s16(v256_max_s16(res, min), max);
+        sum      = v256_add_16(sum, v256_cmplt_s16(sum, v256_zero()));
+        v256 res = v256_add_16(sum, v256_dup_16(8));
+        res      = v256_shr_n_s16(res, 4);
+        res      = v256_add_16(row, res);
+        res      = v256_min_s16(v256_max_s16(res, min), max);
         res = v256_pack_s16_u8(res, res);
 
         p0                                                             = res.val[0];
@@ -430,8 +429,7 @@ void svt_av1_cdef_filter_block_8xn_16_sse4_1(uint16_t* dst, int dstride, const u
                                              int sec_strength, int dir, int pri_damping, int sec_damping,
                                              int coeff_shift, uint8_t height, uint8_t subsampling_factor) {
     int           i;
-    v256          sum, p0, p1, p2, p3, row, res;
-    v256          max, min, large = v256_dup_16(CDEF_VERY_LARGE);
+    v256          max, large = v256_dup_16(CDEF_VERY_LARGE);
     const int32_t po1  = svt_aom_eb_cdef_directions[dir][0];
     const int32_t po2  = svt_aom_eb_cdef_directions[dir][1];
     const int32_t s1o1 = svt_aom_eb_cdef_directions[(dir + 2)][0];
@@ -450,18 +448,18 @@ void svt_av1_cdef_filter_block_8xn_16_sse4_1(uint16_t* dst, int dstride, const u
     }
 
     for (i = 0; i < height; i += (2 * subsampling_factor)) {
-        sum = v256_zero();
-        row = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE)),
-                             _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE)));
+        v256 sum = v256_zero();
+        v256 row = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE)),
+                                  _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE)));
 
-        min = max = row;
+        v256 min = max = row;
         // Primary near taps
-        p0  = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE + po1)),
-                             _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE + po1)));
-        p1  = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE - po1)),
-                             _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE - po1)));
-        max = v256_max_s16(v256_max_s16(max, v256_andn(p0, v256_cmpeq_16(p0, large))),
-                           v256_andn(p1, v256_cmpeq_16(p1, large)));
+        v256 p0 = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE + po1)),
+                                 _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE + po1)));
+        v256 p1 = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE - po1)),
+                                 _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE - po1)));
+        max     = v256_max_s16(v256_max_s16(max, v256_andn(p0, v256_cmpeq_16(p0, large))),
+                               v256_andn(p1, v256_cmpeq_16(p1, large)));
         min = v256_min_s16(v256_min_s16(min, p0), p1);
         p0  = constrain16(p0, row, pri_strength, pri_damping);
         p1  = constrain16(p1, row, pri_strength, pri_damping);
@@ -484,16 +482,16 @@ void svt_av1_cdef_filter_block_8xn_16_sse4_1(uint16_t* dst, int dstride, const u
         sum = v256_add_16(sum, v256_mullo_s16(v256_dup_16(pri_taps[1]), v256_add_16(p0, p1)));
 
         // Secondary near taps
-        p0  = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE + s1o1)),
-                             _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE + s1o1)));
-        p1  = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE - s1o1)),
-                             _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE - s1o1)));
-        p2  = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE + s2o1)),
-                             _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE + s2o1)));
-        p3  = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE - s2o1)),
-                             _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE - s2o1)));
-        max = v256_max_s16(v256_max_s16(max, v256_andn(p0, v256_cmpeq_16(p0, large))),
-                           v256_andn(p1, v256_cmpeq_16(p1, large)));
+        p0      = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE + s1o1)),
+                                 _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE + s1o1)));
+        p1      = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE - s1o1)),
+                                 _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE - s1o1)));
+        v256 p2 = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE + s2o1)),
+                                 _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE + s2o1)));
+        v256 p3 = v256_from_v128(_mm_loadu_si128((__m128i*)(in + i * CDEF_BSTRIDE - s2o1)),
+                                 _mm_loadu_si128((__m128i*)(in + (i + subsampling_factor) * CDEF_BSTRIDE - s2o1)));
+        max     = v256_max_s16(v256_max_s16(max, v256_andn(p0, v256_cmpeq_16(p0, large))),
+                               v256_andn(p1, v256_cmpeq_16(p1, large)));
         max = v256_max_s16(v256_max_s16(max, v256_andn(p2, v256_cmpeq_16(p2, large))),
                            v256_andn(p3, v256_cmpeq_16(p3, large)));
         min = v256_min_s16(v256_min_s16(v256_min_s16(v256_min_s16(min, p0), p1), p2), p3);
@@ -530,11 +528,11 @@ void svt_av1_cdef_filter_block_8xn_16_sse4_1(uint16_t* dst, int dstride, const u
             sum, v256_mullo_s16(v256_dup_16(sec_taps[1]), v256_add_16(v256_add_16(p0, p1), v256_add_16(p2, p3))));
 
         // res = row + ((sum - (sum < 0) + 8) >> 4)
-        sum = v256_add_16(sum, v256_cmplt_s16(sum, v256_zero()));
-        res = v256_add_16(sum, v256_dup_16(8));
-        res = v256_shr_n_s16(res, 4);
-        res = v256_add_16(row, res);
-        res = v256_min_s16(v256_max_s16(res, min), max);
+        sum      = v256_add_16(sum, v256_cmplt_s16(sum, v256_zero()));
+        v256 res = v256_add_16(sum, v256_dup_16(8));
+        res      = v256_shr_n_s16(res, 4);
+        res      = v256_add_16(row, res);
+        res      = v256_min_s16(v256_max_s16(res, min), max);
 
         _mm_storeu_si128((__m128i*)(dst + i * dstride), res.val[1]);
         _mm_storeu_si128((__m128i*)(dst + (i + subsampling_factor) * dstride), res.val[0]);
@@ -545,8 +543,7 @@ void svt_av1_cdef_filter_block_4xn_16_sse4_1(uint16_t* dst, int dstride, const u
                                              int sec_strength, int dir, int pri_damping, int sec_damping,
                                              int coeff_shift, uint8_t height, uint8_t subsampling_factor) {
     int           i;
-    v256          p0, p1, p2, p3, sum, row, res;
-    v256          max, min, large = v256_dup_16(CDEF_VERY_LARGE);
+    v256          max, large = v256_dup_16(CDEF_VERY_LARGE);
     const int32_t po1  = svt_aom_eb_cdef_directions[dir][0];
     const int32_t po2  = svt_aom_eb_cdef_directions[dir][1];
     const int32_t s1o1 = svt_aom_eb_cdef_directions[(dir + 2)][0];
@@ -564,22 +561,22 @@ void svt_av1_cdef_filter_block_4xn_16_sse4_1(uint16_t* dst, int dstride, const u
         sec_damping = AOMMAX(0, sec_damping - get_msb(sec_strength));
     }
     for (i = 0; i < height; i += (4 * subsampling_factor)) {
-        sum = v256_zero();
-        row = v256_from_v64(_mm_loadl_epi64((__m128i*)(in + i * CDEF_BSTRIDE)),
-                            _mm_loadl_epi64((__m128i*)(in + (i + 1 * subsampling_factor) * CDEF_BSTRIDE)),
-                            _mm_loadl_epi64((__m128i*)(in + (i + 2 * subsampling_factor) * CDEF_BSTRIDE)),
-                            _mm_loadl_epi64((__m128i*)(in + (i + 3 * subsampling_factor) * CDEF_BSTRIDE)));
-        min = max = row;
+        v256 sum = v256_zero();
+        v256 row = v256_from_v64(_mm_loadl_epi64((__m128i*)(in + i * CDEF_BSTRIDE)),
+                                 _mm_loadl_epi64((__m128i*)(in + (i + 1 * subsampling_factor) * CDEF_BSTRIDE)),
+                                 _mm_loadl_epi64((__m128i*)(in + (i + 2 * subsampling_factor) * CDEF_BSTRIDE)),
+                                 _mm_loadl_epi64((__m128i*)(in + (i + 3 * subsampling_factor) * CDEF_BSTRIDE)));
+        v256 min = max = row;
 
         // Primary near taps
-        p0  = v256_from_v64(_mm_loadl_epi64((__m128i*)(in + i * CDEF_BSTRIDE + po1)),
-                            _mm_loadl_epi64((__m128i*)(in + (i + 1 * subsampling_factor) * CDEF_BSTRIDE + po1)),
-                            _mm_loadl_epi64((__m128i*)(in + (i + 2 * subsampling_factor) * CDEF_BSTRIDE + po1)),
-                            _mm_loadl_epi64((__m128i*)(in + (i + 3 * subsampling_factor) * CDEF_BSTRIDE + po1)));
-        p1  = v256_from_v64(_mm_loadl_epi64((__m128i*)(in + i * CDEF_BSTRIDE - po1)),
-                            _mm_loadl_epi64((__m128i*)(in + (i + 1 * subsampling_factor) * CDEF_BSTRIDE - po1)),
-                            _mm_loadl_epi64((__m128i*)(in + (i + 2 * subsampling_factor) * CDEF_BSTRIDE - po1)),
-                            _mm_loadl_epi64((__m128i*)(in + (i + 3 * subsampling_factor) * CDEF_BSTRIDE - po1)));
+        v256 p0 = v256_from_v64(_mm_loadl_epi64((__m128i*)(in + i * CDEF_BSTRIDE + po1)),
+                                _mm_loadl_epi64((__m128i*)(in + (i + 1 * subsampling_factor) * CDEF_BSTRIDE + po1)),
+                                _mm_loadl_epi64((__m128i*)(in + (i + 2 * subsampling_factor) * CDEF_BSTRIDE + po1)),
+                                _mm_loadl_epi64((__m128i*)(in + (i + 3 * subsampling_factor) * CDEF_BSTRIDE + po1)));
+        v256 p1 = v256_from_v64(_mm_loadl_epi64((__m128i*)(in + i * CDEF_BSTRIDE - po1)),
+                                _mm_loadl_epi64((__m128i*)(in + (i + 1 * subsampling_factor) * CDEF_BSTRIDE - po1)),
+                                _mm_loadl_epi64((__m128i*)(in + (i + 2 * subsampling_factor) * CDEF_BSTRIDE - po1)),
+                                _mm_loadl_epi64((__m128i*)(in + (i + 3 * subsampling_factor) * CDEF_BSTRIDE - po1)));
         max = v256_max_s16(v256_max_s16(max, v256_andn(p0, v256_cmpeq_16(p0, large))),
                            v256_andn(p1, v256_cmpeq_16(p1, large)));
         min = v256_min_s16(v256_min_s16(min, p0), p1);
@@ -612,18 +609,18 @@ void svt_av1_cdef_filter_block_4xn_16_sse4_1(uint16_t* dst, int dstride, const u
                             _mm_loadl_epi64((__m128i*)(in + (i + 1 * subsampling_factor) * CDEF_BSTRIDE + s1o1)),
                             _mm_loadl_epi64((__m128i*)(in + (i + 2 * subsampling_factor) * CDEF_BSTRIDE + s1o1)),
                             _mm_loadl_epi64((__m128i*)(in + (i + 3 * subsampling_factor) * CDEF_BSTRIDE + s1o1)));
-        p1  = v256_from_v64(_mm_loadl_epi64((__m128i*)(in + i * CDEF_BSTRIDE - s1o1)),
-                            _mm_loadl_epi64((__m128i*)(in + (i + 1 * subsampling_factor) * CDEF_BSTRIDE - s1o1)),
-                            _mm_loadl_epi64((__m128i*)(in + (i + 2 * subsampling_factor) * CDEF_BSTRIDE - s1o1)),
-                            _mm_loadl_epi64((__m128i*)(in + (i + 3 * subsampling_factor) * CDEF_BSTRIDE - s1o1)));
-        p2  = v256_from_v64(_mm_loadl_epi64((__m128i*)(in + i * CDEF_BSTRIDE + s2o1)),
-                            _mm_loadl_epi64((__m128i*)(in + (i + 1 * subsampling_factor) * CDEF_BSTRIDE + s2o1)),
-                            _mm_loadl_epi64((__m128i*)(in + (i + 2 * subsampling_factor) * CDEF_BSTRIDE + s2o1)),
-                            _mm_loadl_epi64((__m128i*)(in + (i + 3 * subsampling_factor) * CDEF_BSTRIDE + s2o1)));
-        p3  = v256_from_v64(_mm_loadl_epi64((__m128i*)(in + i * CDEF_BSTRIDE - s2o1)),
-                            _mm_loadl_epi64((__m128i*)(in + (i + 1 * subsampling_factor) * CDEF_BSTRIDE - s2o1)),
-                            _mm_loadl_epi64((__m128i*)(in + (i + 2 * subsampling_factor) * CDEF_BSTRIDE - s2o1)),
-                            _mm_loadl_epi64((__m128i*)(in + (i + 3 * subsampling_factor) * CDEF_BSTRIDE - s2o1)));
+        p1      = v256_from_v64(_mm_loadl_epi64((__m128i*)(in + i * CDEF_BSTRIDE - s1o1)),
+                                _mm_loadl_epi64((__m128i*)(in + (i + 1 * subsampling_factor) * CDEF_BSTRIDE - s1o1)),
+                                _mm_loadl_epi64((__m128i*)(in + (i + 2 * subsampling_factor) * CDEF_BSTRIDE - s1o1)),
+                                _mm_loadl_epi64((__m128i*)(in + (i + 3 * subsampling_factor) * CDEF_BSTRIDE - s1o1)));
+        v256 p2 = v256_from_v64(_mm_loadl_epi64((__m128i*)(in + i * CDEF_BSTRIDE + s2o1)),
+                                _mm_loadl_epi64((__m128i*)(in + (i + 1 * subsampling_factor) * CDEF_BSTRIDE + s2o1)),
+                                _mm_loadl_epi64((__m128i*)(in + (i + 2 * subsampling_factor) * CDEF_BSTRIDE + s2o1)),
+                                _mm_loadl_epi64((__m128i*)(in + (i + 3 * subsampling_factor) * CDEF_BSTRIDE + s2o1)));
+        v256 p3 = v256_from_v64(_mm_loadl_epi64((__m128i*)(in + i * CDEF_BSTRIDE - s2o1)),
+                                _mm_loadl_epi64((__m128i*)(in + (i + 1 * subsampling_factor) * CDEF_BSTRIDE - s2o1)),
+                                _mm_loadl_epi64((__m128i*)(in + (i + 2 * subsampling_factor) * CDEF_BSTRIDE - s2o1)),
+                                _mm_loadl_epi64((__m128i*)(in + (i + 3 * subsampling_factor) * CDEF_BSTRIDE - s2o1)));
         max = v256_max_s16(v256_max_s16(max, v256_andn(p0, v256_cmpeq_16(p0, large))),
                            v256_andn(p1, v256_cmpeq_16(p1, large)));
         max = v256_max_s16(v256_max_s16(max, v256_andn(p2, v256_cmpeq_16(p2, large))),
@@ -670,11 +667,11 @@ void svt_av1_cdef_filter_block_4xn_16_sse4_1(uint16_t* dst, int dstride, const u
             sum, v256_mullo_s16(v256_dup_16(sec_taps[1]), v256_add_16(v256_add_16(p0, p1), v256_add_16(p2, p3))));
 
         // res = row + ((sum - (sum < 0) + 8) >> 4)
-        sum = v256_add_16(sum, v256_cmplt_s16(sum, v256_zero()));
-        res = v256_add_16(sum, v256_dup_16(8));
-        res = v256_shr_n_s16(res, 4);
-        res = v256_add_16(row, res);
-        res = v256_min_s16(v256_max_s16(res, min), max);
+        sum      = v256_add_16(sum, v256_cmplt_s16(sum, v256_zero()));
+        v256 res = v256_add_16(sum, v256_dup_16(8));
+        res      = v256_shr_n_s16(res, 4);
+        res      = v256_add_16(row, res);
+        res      = v256_min_s16(v256_max_s16(res, min), max);
 
         _mm_storel_epi64((__m128i*)(dst + i * dstride), _mm_srli_si128(res.val[1], 8));
         _mm_storel_epi64((__m128i*)(dst + (i + 1 * subsampling_factor) * dstride), res.val[1]);
